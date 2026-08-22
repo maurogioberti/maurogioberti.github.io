@@ -3,6 +3,10 @@ import { Metadata } from 'next';
 import talksMetadata from '@/core/crosscutting/seo/talks';
 import { Presentation } from '@/core/domain/model/Presentation';
 
+import { createPageMetadata } from './metadata';
+import { toPlainText } from './plainText';
+import { absoluteUrl, ROUTES } from './site';
+
 export class TalkMetadata {
   static generate(talk: Presentation | undefined): Metadata {
     if (!talk) {
@@ -13,35 +17,28 @@ export class TalkMetadata {
       };
     }
 
-    const absoluteImageUrl = talk.imageUrl.startsWith('http') 
-      ? talk.imageUrl 
-      : `https://maurogioberti.com${talk.imageUrl}`;
+    const path = ROUTES.talk(talk.slug, talk.sponsorSlug);
+    const description = toPlainText(talk.description);
+    const metadata = createPageMetadata({
+      title: talk.title,
+      description,
+      path,
+      image: talk.imageUrl,
+      imageAlt: `${talk.title} presented by Mauro Gioberti`,
+    });
 
     return {
-      ...talksMetadata,
-      title: `Mauro Gioberti Talks | ${talk.title}`,
-      description: talk.description,
+      ...metadata,
       openGraph: {
-        ...talksMetadata.openGraph,
+        ...metadata.openGraph,
         title: talk.title,
-        description: talk.description,
-        images: [
-          {
-            url: absoluteImageUrl,
-            alt: `Mauro Gioberti Talks - ${talk.title}`,
-          },
-        ],
-        type: "article",
-        publishedTime: talk.date?.toISOString(),
-        authors: ["Mauro Gioberti"],
-        tags: talk.tags,
+        description,
+        url: absoluteUrl(path),
       },
       twitter: {
-        ...talksMetadata.twitter,
-        card: "summary_large_image",
+        ...metadata.twitter,
         title: talk.title,
-        description: talk.description,
-        images: [absoluteImageUrl],
+        description,
       },
     };
   }

@@ -1,24 +1,15 @@
 import { Metadata } from 'next';
 
-const servicesMetadata: Metadata = {
-  title: "Services | Mauro Gioberti",
-  description: "Explore the services offered by Mauro Gioberti, including technical interviews, microservices development, and mentoring.",
-  alternates: {
-    canonical: "/pages/services",
-  },
-  openGraph: {
-    title: "Services | Mauro Gioberti",
-    description: "Learn about the services Mauro Gioberti offers, including tech interviewer, mentoring and development.",
-    url: "https://maurogioberti.com/pages/services",
-    images: [
-      {
-        url: "https://maurogioberti.com/assets/open-graph/services-og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Mauro Gioberti - Services Offered",
-      },
-    ],
-  },
-};
+import { createPageMetadata } from './metadata';
+import { ROUTES } from './site';
+
+const servicesMetadata: Metadata = createPageMetadata({
+  title: 'Services',
+  description:
+    'Work with Mauro Gioberti on technical interviews, .NET and microservices engineering, or practical mentorship for mid-to-senior developers and teams.',
+  path: ROUTES.services,
+  image: '/assets/open-graph/services-og-image.png',
+  imageAlt: 'Technical interviews, software engineering, and mentorship with Mauro Gioberti',
+});
 
 export default servicesMetadata;

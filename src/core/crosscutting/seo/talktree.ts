@@ -2,62 +2,36 @@ import { Metadata } from 'next';
 
 import { Presentation } from '@/core/domain/model/Presentation';
 
+import { createPageMetadata } from './metadata';
+import { toPlainText } from './plainText';
+import { ROUTES } from './site';
+
 export class TalktreeMetadata {
   static generate(presentation: Presentation | undefined): Metadata {
-    const talkMetadata: Metadata = {
-      title: "Talk | Mauro Gioberti",
-      description: "Access resources, slides, and additional content from Mauro Gioberti's live presentations.",
-      openGraph: {
-        title: "Live Tech Talk | Mauro Gioberti",
-        description: "Explore resources shared live during Mauro Gioberti's tech presentations.",
-        url: "https://maurogioberti.com/talks",
-        images: [
-          {
-            url: "https://maurogioberti.com/assets/open-graph/talktree-og-image.png",
-            width: 1200,
-            height: 630,
-            alt: "Mauro Gioberti Live Tech Talk",
-          },
-        ],
-      },
-      twitter: {
-        card: "summary_large_image",
-        title: "Live Tech Talk | Mauro Gioberti",
-        description: "Access live content and materials from Mauro Gioberti's presentations.",
-        images: ["https://maurogioberti.com/assets/open-graph/talktree-og-image.png"],
-      },
-    };
+    const defaultDescription =
+      "Access the slides, code, recordings, and related resources for Mauro Gioberti's technical presentation.";
 
     if (!presentation) {
       return {
-        ...talkMetadata,
-        title: "Presentation not found",
-        description: "The requested presentation content could not be found.",
+        title: 'Presentation not found',
+        description: 'The requested presentation content could not be found.',
+        robots: {
+          index: false,
+          follow: true,
+        },
       };
     }
 
-    return {
-      ...talkMetadata,
-      title: `Mauro Gioberti Talk | ${presentation.title}`,
-      description: presentation.description,
-      openGraph: {
-        ...talkMetadata.openGraph,
-        title: presentation.title,
-        description: presentation.description,
-        images: [
-          {
-            url: presentation.imageUrl,
-            alt: `Mauro Gioberti Live Talk - ${presentation.title}`,
-          },
-        ],
+    return createPageMetadata({
+      title: `${presentation.title} — Resources`,
+      description: toPlainText(presentation.description) || defaultDescription,
+      path: ROUTES.talktree(presentation.slug, presentation.sponsorSlug),
+      image: presentation.imageUrl || '/assets/open-graph/talktree-og-image.png',
+      imageAlt: `${presentation.title} presentation resources`,
+      robots: {
+        index: false,
+        follow: true,
       },
-      twitter: {
-        ...talkMetadata.twitter,
-        card: "summary_large_image",
-        title: presentation.title,
-        description: presentation.description,
-        images: [presentation.imageUrl],
-      },
-    };
+    });
   }
 }

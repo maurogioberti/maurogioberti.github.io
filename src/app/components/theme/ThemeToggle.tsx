@@ -64,7 +64,7 @@ export function ThemeToggle() {
       aria-label={buttonLabel}
       title={buttonLabel}
       onClick={handleToggle}
-      className="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-vs-border text-vs-foreground-muted transition-colors duration-200 hover:border-vs-primary hover:bg-vs-background-secondary hover:text-vs-primary"
+      className="inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl border border-vs-border text-vs-foreground-muted transition-colors duration-200 hover:border-vs-primary hover:bg-vs-background-secondary hover:text-vs-primary"
     >
       {nextTheme === THEME_MODE_DARK && <MoonIcon />}
       {nextTheme === THEME_MODE_LIGHT && <SunIcon />}

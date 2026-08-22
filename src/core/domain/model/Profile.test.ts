@@ -4,7 +4,7 @@ import { describe, expect, test } from '@jest/globals';
 import { Profile } from './Profile';
 
 describe("Profile", () => {
-  const INITIAL_EXPERIENCE_YEAR: number = 2014;
+  const INITIAL_EXPERIENCE_YEAR: number = 2011;
   const EMPTY_STRING = "";
   
   const generatePhoneWithHyphens = () => `+1-${faker.string.numeric(3)}-${faker.string.numeric(3)}-${faker.string.numeric(4)}`;

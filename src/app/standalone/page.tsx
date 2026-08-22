@@ -4,7 +4,9 @@ import { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { JsonLd } from '@/app/components/JsonLd';
 import { speakerViewModel } from '@/app/standalone/speaker/speakerViewModel';
+import { absoluteUrl, pageEntityId, ROUTES, WEBSITE_ID } from '@/core/crosscutting/seo/site';
 
 export const metadata: Metadata = {
   title: 'Standalone Views',
@@ -82,9 +84,11 @@ export default async function StandalonePage() {
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
+    '@id': pageEntityId(ROUTES.standalone),
     name: `Standalone views | ${profile.fullname}`,
-    url: 'https://maurogioberti.com/standalone',
+    url: absoluteUrl(ROUTES.standalone),
     description: 'A directory of focused speaker, recording, link, and technical talk pages.',
+    isPartOf: { '@id': WEBSITE_ID },
     mainEntity: {
       '@type': 'ItemList',
       numberOfItems: directoryItems.length + sessions.length,
@@ -93,13 +97,13 @@ export default async function StandalonePage() {
           '@type': 'ListItem',
           position: index + 1,
           name: item.title,
-          url: item.external ? item.href : `https://maurogioberti.com${item.href}`,
+          url: item.external ? item.href : absoluteUrl(item.href),
         })),
         ...sessions.map((session, index) => ({
           '@type': 'ListItem',
           position: directoryItems.length + index + 1,
           name: session.title,
-          url: `https://maurogioberti.com${session.standaloneUrl}`,
+          url: absoluteUrl(session.standaloneUrl),
         })),
       ],
     },
@@ -107,12 +111,7 @@ export default async function StandalonePage() {
 
   return (
     <div className="standalone-directory">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
-        }}
-      />
+      <JsonLd data={structuredData} />
       <div className="standalone-directory-grid" aria-hidden="true" />
 
       <header className="standalone-directory-header">

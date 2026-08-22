@@ -35,11 +35,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: themeInitScript }}
         />
       </head>
-      <body className={`${inter.variable} flex min-h-screen flex-col`} suppressHydrationWarning>
+      <body className={`${inter.variable} min-h-screen`} suppressHydrationWarning>
         <Suspense fallback={null}>
           <PageLoadProgress />
         </Suspense>
-        <main className="flex-grow">{children}</main>
+        {children}
       </body>
     </html>
   );

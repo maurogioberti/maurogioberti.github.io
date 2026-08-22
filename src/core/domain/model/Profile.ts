@@ -10,7 +10,7 @@ const SOCIAL_KEYS = {
   AI: "ai",
 };
 
-const INITIAL_EXPERIENCE_DATE = new Date("2014-01-01");
+const INITIAL_EXPERIENCE_DATE = new Date("2011-01-01");
 
 export class Profile {
   constructor(

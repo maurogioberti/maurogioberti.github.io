@@ -4,13 +4,14 @@ import { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { JsonLd } from '@/app/components/JsonLd';
 import speakerMetadata from '@/core/crosscutting/seo/speaker';
+import { absoluteUrl, pageEntityId, PERSON_ID, ROUTES, WEBSITE_ID } from '@/core/crosscutting/seo/site';
+import { buildPerson } from '@/core/crosscutting/seo/structuredData';
 
 import { SpeakerSession, speakerViewModel } from './speakerViewModel';
 
 export const metadata: Metadata = { ...speakerMetadata };
-
-const SPEAKER_PROFILE_URL = 'https://maurogioberti.com/standalone/speaker';
 
 const SPEAKING_TOPICS = [
   'Applied AI',
@@ -53,48 +54,20 @@ export default async function SpeakerPage() {
     '@graph': [
       {
         '@type': 'ProfilePage',
-        '@id': `${SPEAKER_PROFILE_URL}#profile`,
-        url: SPEAKER_PROFILE_URL,
+        '@id': pageEntityId(ROUTES.speaker),
+        url: absoluteUrl(ROUTES.speaker),
         name: `${profile.fullname} | Technical Speaker`,
         description: 'Technical speaker profile for Mauro Gioberti, covering applied AI, .NET, software architecture, testing, and engineering leadership.',
-        mainEntity: {
-          '@id': `${SPEAKER_PROFILE_URL}#person`,
-        },
+        isPartOf: { '@id': WEBSITE_ID },
+        mainEntity: { '@id': PERSON_ID },
       },
-      {
-        '@type': 'Person',
-        '@id': `${SPEAKER_PROFILE_URL}#person`,
-        name: profile.fullname,
-        url: profile.websiteUrl,
-        image: 'https://maurogioberti.com/assets/profile/maurogioberti-avatar.png',
-        jobTitle: headline,
-        description: 'Tech Lead, AI Architect, mentor, software engineer, and technical speaker based in Barcelona.',
-        address: {
-          '@type': 'PostalAddress',
-          addressLocality: profile.location?.city || 'Barcelona',
-          addressCountry: profile.location?.country || 'Spain',
-        },
-        sameAs: [
-          profile.sessionizeUrl,
-          profile.linkedinUrl,
-          profile.githubUrl,
-          profile.youtubeUrl,
-          profile.twitterUrl,
-          profile.instagramUrl,
-        ].filter(Boolean),
-        knowsAbout: SPEAKING_TOPICS,
-      },
+      buildPerson(profile),
     ],
   };
 
   return (
     <div className="speaker-page">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
-        }}
-      />
+      <JsonLd data={structuredData} />
 
       <div className="speaker-background-grid" aria-hidden="true" />
 

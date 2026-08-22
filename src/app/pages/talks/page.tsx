@@ -2,127 +2,115 @@ import { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { JsonLd } from '@/app/components/JsonLd';
+import { toPlainText } from '@/core/crosscutting/seo/plainText';
+import { ROUTES } from '@/core/crosscutting/seo/site';
+import { buildCollectionStructuredData } from '@/core/crosscutting/seo/structuredData';
 import talkMetadata from '@/core/crosscutting/seo/talks';
 import { formatDate } from '@/core/crosscutting/utils/date';
 import { PRESENTATION_STATUS } from '@/core/domain/model/Presentation';
 
 import { talksViewModel } from './talksViewModel';
 
-export const metadata: Metadata = {
-  ...talkMetadata,
+export const metadata: Metadata = talkMetadata;
+
+const STATUS_LABELS = {
+  [PRESENTATION_STATUS.UPCOMING]: 'Upcoming',
+  [PRESENTATION_STATUS.ONGOING]: 'Live today',
+  [PRESENTATION_STATUS.PAST]: 'Past session',
 };
 
-export default async function TalkPage() {
+export default async function TalksPage() {
   const { talks } = await talksViewModel();
-  const IMAGE_WIDTH = 400;
-  const IMAGE_HEIGHT = 200;
-  
+  const featuredTalk = talks.find((talk) => talk.status !== PRESENTATION_STATUS.PAST) || talks[0];
+  const archiveTalks = talks.filter((talk) => talk.id !== featuredTalk?.id);
+
   return (
-    <div className="min-h-screen px-6 py-16 sm:py-20 bg-vs-background text-vs-foreground font-sans">
-      <header className="mb-12 text-center">
-        <h1 className="text-5xl font-extrabold text-vs-primary mb-4">Talks & Presentations</h1>
-        <p className="text-lg">Discover talks on software engineering, best practices, and Clean Architecture.</p>
-      </header>
+    <div className="editorial-page talks-index-page">
+      <JsonLd
+        data={buildCollectionStructuredData(
+          ROUTES.talks,
+          'Talks and presentations by Mauro Gioberti',
+          'Practical conference sessions on applied AI, RAG, .NET, software architecture, automation, testing, and engineering leadership.',
+          talks.map((talk) => ({
+            name: `${talk.title} — ${talk.eventName || talk.sponsor}`,
+            path: ROUTES.talk(talk.slug, talk.sponsorSlug),
+          }))
+        )}
+      />
 
-      <section>
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 max-w-7xl mx-auto">
-          {talks.map((talk) => (
-            <div
-              key={talk.id}
-              className={`group relative bg-vs-background-light rounded-lg overflow-hidden transition-all duration-300 transform hover:-translate-y-1
-                ${talk.status === PRESENTATION_STATUS.UPCOMING || talk.status === PRESENTATION_STATUS.ONGOING ? "shadow-lg hover:shadow-xl border-2 border-vs-primary" : "shadow-md hover:shadow-lg border border-vs-foreground/10"}`}>
-              <div className="absolute top-4 right-4 z-10">
-                {talk.status === PRESENTATION_STATUS.ONGOING && (
-                  <span className="bg-red-600 text-white text-xs font-bold py-1 px-3 rounded-full shadow-md animate-pulse">Live Now</span>
-                )}
-                {talk.status === PRESENTATION_STATUS.UPCOMING && (
-                  <span className="bg-green-600 text-white text-xs font-bold py-1 px-3 rounded-full shadow-md animate-pulse">Upcoming</span>
-                )}
-                {talk.status === PRESENTATION_STATUS.PAST && (
-                  <span className="bg-gray-600 text-white text-xs font-medium py-1 px-3 rounded-full">Past Event</span>
-                )}
-              </div>
+      <section className="site-shell talks-index-hero" aria-labelledby="talks-title">
+        <div>
+          <p className="section-eyebrow">Explain · talks & demonstrations</p>
+          <h1 id="talks-title">Practical sessions built from real engineering decisions.</h1>
+        </div>
+        <div className="talks-index-summary">
+          <p>
+            Conference talks and live demos connect architecture choices to code, testing,
+            repositories, slides, recordings, and lessons teams can apply.
+          </p>
+          <div>
+            <span><strong>{talks.length}</strong> session records</span>
+            <Link href={ROUTES.speaker}>Speaker profile →</Link>
+          </div>
+        </div>
+      </section>
 
-              <Link href={`/pages/talks/${talk.slug}/${talk.sponsorSlug}`} className="block">
-                <div className="relative">
-                  <Image
-                    src={`${talk.thumbnailUrl}`}
-                    alt={`Event image for ${talk.title}`}
-                    width={IMAGE_WIDTH}
-                    height={IMAGE_HEIGHT}
-                    className={`w-full object-cover ${talk.status === PRESENTATION_STATUS.PAST ? "aspect-video opacity-90" : "aspect-video"}`}
-                    priority={talk.status !== PRESENTATION_STATUS.PAST}
-                  />
-                  <span className="absolute top-4 left-4 bg-vs-primary text-white text-xs font-semibold px-3 py-1 rounded-full shadow">{talk.sponsor}</span>
-                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
-                    <div className="flex items-center space-x-2">
-                      <span className="bg-gray-200 text-gray-800 dark:bg-gray-100/70 dark:text-vs-background-dark text-xs font-medium py-1 px-2 rounded">{formatDate(talk.date)}</span>
-                      <span className="bg-orange-500 text-vs-background-dark text-xs font-medium py-1 px-2 rounded">{talk.type}</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="px-5 pt-3 pb-5">
-                  <h2 className="text-base font-semibold leading-tight text-vs-foreground group-hover:text-vs-primary transition-colors duration-300">{talk.title}</h2>
-                  <p className="text-sm text-vs-foreground/70 mt-1">
-                    <span className="font-medium">Where:</span> {talk.place}
-                    {talk.location ? ` - ${talk.location}` : ""}
-                  </p>
-                  <p className="text-sm text-vs-foreground/80 mt-3 line-clamp-2">{talk.description}</p>
+      {featuredTalk ? (
+        <section className="site-shell talk-featured editorial-surface" aria-labelledby="featured-talk-title">
+          <Link href={ROUTES.talk(featuredTalk.slug, featuredTalk.sponsorSlug)} className="talk-featured-image" aria-label={`Open ${featuredTalk.title}`}>
+            <Image src={featuredTalk.thumbnailUrl} alt="" width={1200} height={630} priority />
+            <span className="talk-status" data-status={featuredTalk.status}>{STATUS_LABELS[featuredTalk.status]}</span>
+          </Link>
+          <div className="talk-featured-copy">
+            <p className="technical-label">Featured session · {formatDate(featuredTalk.date)}</p>
+            <h2 id="featured-talk-title"><Link href={ROUTES.talk(featuredTalk.slug, featuredTalk.sponsorSlug)}>{featuredTalk.title}</Link></h2>
+            <p className="talk-event-name">{featuredTalk.eventName || featuredTalk.sponsor}</p>
+            <p>{toPlainText(featuredTalk.description)}</p>
+            <dl>
+              <div><dt>Format</dt><dd>{featuredTalk.type}</dd></div>
+              <div><dt>Language</dt><dd>{featuredTalk.language}</dd></div>
+              <div><dt>Place</dt><dd>{featuredTalk.location || featuredTalk.place}</dd></div>
+            </dl>
+            <Link href={ROUTES.talk(featuredTalk.slug, featuredTalk.sponsorSlug)} className="editorial-link">Open session & resources</Link>
+          </div>
+        </section>
+      ) : null}
 
-                  {talk.status === PRESENTATION_STATUS.PAST && (
-                    <div className="flex justify-between items-center mt-4">
-                      {talk.videoUrl && (
-                        <span className="text-green-500 text-xs font-medium flex items-center">
-                          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
-                            <path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" />
-                            <path
-                              fillRule="evenodd"
-                              d="M10 5a1 1 0 011 1v3.586l2.707-2.707a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 111.414-1.414L9 9.586V6a1 1 0 011-1z"
-                              clipRule="evenodd"
-                            />
-                          </svg>
-                          Recording Available
-                        </span>
-                      )}
-
-                      {talk.slidesUrl && (
-                        <span className="text-blue-500 text-xs font-medium flex items-center">
-                          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
-                            <path
-                              fillRule="evenodd"
-                              d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 01-1.581.814l-4.419-3.535-4.419 3.535A1 1 0 014 16V4zm2-1h8a1 1 0 011 1v10.69l-3.419-2.735a1 1 0 00-1.162 0L7 14.69V4a1 1 0 011-1z"
-                              clipRule="evenodd"
-                            />
-                          </svg>
-                          Slides Available
-                        </span>
-                      )}
-                    </div>
-                  )}
-
-                  {talk.tags && talk.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mt-4">
-                      {talk.tags.slice(0, 3).map((tag) => (
-                        <span
-                          key={tag}
-                          className={`tag ${talk.status !== PRESENTATION_STATUS.PAST ? "font-semibold" : ""}`}>
-                          {tag}
-                        </span>
-                      ))}
-                      {talk.tags.length > 3 && (
-                        <span className={`tag ${talk.status !== PRESENTATION_STATUS.PAST ? "font-semibold" : ""}`}>
-                          +{talk.tags.length - 3}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                  <div className="mt-5 flex justify-between items-center">
-                    {talk.status === PRESENTATION_STATUS.ONGOING && <span className="bg-red-500 text-white text-xs px-2 py-1 rounded">Live now!</span>}
-                  </div>
-                </div>
-              </Link>
+      <section className="page-section" aria-labelledby="talk-archive-title">
+        <div className="site-shell">
+          <header className="talk-archive-heading">
+            <div>
+              <p className="section-eyebrow">Session archive</p>
+              <h2 id="talk-archive-title">Events, resources, and recordings.</h2>
             </div>
-          ))}
+            <Link href={ROUTES.recordings} className="editorial-link">Browse recording library</Link>
+          </header>
+          <div className="talk-archive-grid">
+            {archiveTalks.map((talk, index) => (
+              <article className="talk-archive-card editorial-surface" key={talk.id}>
+                <Link href={ROUTES.talk(talk.slug, talk.sponsorSlug)} className="talk-archive-image" aria-label={`Open ${talk.title}`}>
+                  <Image src={talk.thumbnailUrl} alt="" width={640} height={336} />
+                  <span className="talk-status" data-status={talk.status}>{STATUS_LABELS[talk.status]}</span>
+                </Link>
+                <div className="talk-archive-content">
+                  <div className="talk-archive-topline">
+                    <span className="evidence-index">{String(index + 2).padStart(2, '0')}</span>
+                    <span className="technical-label">{formatDate(talk.date)} · {talk.language}</span>
+                  </div>
+                  <h3><Link href={ROUTES.talk(talk.slug, talk.sponsorSlug)}>{talk.title}</Link></h3>
+                  <p className="talk-event-name">{talk.eventName || talk.sponsor}</p>
+                  <p>{toPlainText(talk.description)}</p>
+                  <div className="talk-artifact-flags">
+                    {talk.slidesUrl ? <span>Slides</span> : null}
+                    {talk.videoUrl ? <span>Recording</span> : null}
+                    {talk.repositoryUrl ? <span>Code</span> : null}
+                    {talk.postUrl ? <span>Article</span> : null}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
     </div>

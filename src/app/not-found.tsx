@@ -2,30 +2,20 @@ import Link from 'next/link';
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-vs-background text-vs-foreground text-center p-4 sm:p-6">
-      <h1 className="text-3xl sm:text-4xl font-bold text-vs-primary mb-6">
-        404 - Page Not Found
-      </h1>
-      <p className="text-base sm:text-lg mb-4">
-        It seems you&apos;ve wandered into a{" "}
-        <strong>null pointer exception</strong>... <br />
-        This route doesn&apos;t exist, but don&apos;t worry, your call stack
-        is safe. <br />
-        In the meantime, we will try to handle the redirection...
-      </p>
-      <pre className="bg-vs-background-secondary p-4 rounded-lg text-sm text-left mb-4 max-w-full overflow-auto border border-vs-border">
-        {`// The page you requested was not found.\ntry {\n  navigateHome();\n} catch (Error) {\n  const message = "Let's go back!";\n  console.log(message);\n}`}
-      </pre>
-      <p className="text-base sm:text-lg mb-4">
-        While you&apos;re here, why not head back?
-      </p>
-      <div className="flex flex-wrap gap-3 justify-center">
-        <Link className="btn-primary text-center" href="/">
-          Go Home
-        </Link>
-        <Link className="btn-secondary text-center" href="/pages/blog">
-          Read the Blog
-        </Link>
+    <div className="editorial-page min-h-[70vh] grid place-items-center px-4 py-16 text-vs-foreground">
+      <div className="site-shell max-w-3xl editorial-surface p-6 text-left sm:p-10">
+        <p className="section-eyebrow">404 · Missing record</p>
+        <h1 className="mt-4 max-w-xl text-4xl sm:text-6xl">This page is not part of the current portfolio.</h1>
+        <p className="mt-6 max-w-2xl text-vs-foreground-muted">
+          The URL may have changed or the resource may no longer exist. The main professional,
+          writing, and speaking records are still available below.
+        </p>
+        <nav className="mt-8 flex flex-wrap gap-3" aria-label="404 destinations">
+          <Link className="btn-primary text-center" href="/">Homepage</Link>
+          <Link className="btn-secondary text-center" href="/pages/resume">Resume</Link>
+          <Link className="btn-secondary text-center" href="/pages/talks">Talks</Link>
+          <Link className="btn-secondary text-center" href="/pages/blog">Blog</Link>
+        </nav>
       </div>
     </div>
   );

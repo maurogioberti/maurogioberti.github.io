@@ -2,6 +2,7 @@ import { GetAllPresentationsUseCase } from '@/core/application/get-all-presentat
 import { GetProfileUseCase } from '@/core/application/get-profile-content-use-case';
 import { DependencyIdentifiers } from '@/core/crosscutting/injection/DependencyIdentifiers';
 import { container } from '@/core/crosscutting/injection/DependencyInjectionContainer';
+import { toPlainText } from '@/core/crosscutting/seo/plainText';
 import { formatDate } from '@/core/crosscutting/utils/date';
 import { PRESENTATION_STATUS, PRESENTATION_TYPE, Presentation } from '@/core/domain/model/Presentation';
 
@@ -41,19 +42,11 @@ export type SpeakerSession = {
   registrationUrl?: string;
 };
 
-function stripHtml(value: string): string {
-  return value
-    .replace(/<br\s*\/?\s*>/gi, ' ')
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
 function mapSession(presentation: Presentation): SpeakerSession {
   return {
     id: presentation.id,
     title: presentation.title,
-    description: stripHtml(presentation.description),
+    description: toPlainText(presentation.description),
     eventName: presentation.eventName || presentation.sponsor,
     location: presentation.location,
     date: presentation.date,

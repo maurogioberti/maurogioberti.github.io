@@ -16,8 +16,11 @@ function sequence(values: number[]): () => number {
 
 describe('THINKING_MESSAGES', () => {
   test('should provide a populated catalog for both languages', () => {
-    expect(THINKING_MESSAGES.en.length).toBeGreaterThanOrEqual(15);
-    expect(THINKING_MESSAGES.es.length).toBeGreaterThanOrEqual(15);
+    // The floor is the point of the catalog: variety is noticed across VISITS,
+    // not within one spinner, and twenty lines meant the same handful every
+    // time someone asked a question.
+    expect(THINKING_MESSAGES.en.length).toBeGreaterThanOrEqual(50);
+    expect(THINKING_MESSAGES.es.length).toBeGreaterThanOrEqual(50);
   });
 
   test('should keep every message unique and short within a language', () => {
@@ -29,10 +32,17 @@ describe('THINKING_MESSAGES', () => {
     });
   });
 
-  test('should give every message a decorative glyph', () => {
+  test('should keep every message to letters, digits and ordinary punctuation', () => {
+    // Why the glyphs went away: the decorative prefixes were obscure Unicode
+    // with thin font coverage, so they rendered as tofu boxes or at a
+    // mismatched weight depending on the browser and platform. An allow-list
+    // says the rule positively — accented Spanish is fine, decorative symbols
+    // and emoji are not.
+    const allowed = /^[\p{L}\p{N}\s.,;:'"!?¿¡()-]+$/u;
+
     (['en', 'es'] as const).forEach((language) => {
       THINKING_MESSAGES[language].forEach((message) => {
-        expect(message.glyph.length).toBeGreaterThan(0);
+        expect(allowed.test(message.text)).toBe(true);
       });
     });
   });

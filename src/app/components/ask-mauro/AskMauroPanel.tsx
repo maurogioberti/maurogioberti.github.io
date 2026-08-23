@@ -508,7 +508,7 @@ function ThinkingRow() {
           aria-hidden="true"
           className="ask-mauro-thinking ml-1 min-w-[13rem] whitespace-nowrap text-xs text-vs-foreground-muted"
         >
-          {message.glyph} {message.text}
+          {message.text}
         </span>
       </p>
     </div>

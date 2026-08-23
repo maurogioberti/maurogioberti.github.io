@@ -95,6 +95,10 @@
   --site-surface-quiet: rgba(26, 26, 39, 0.48);
   --site-rule: rgba(148, 163, 184, 0.2);
   --site-grid: rgba(148, 163, 184, 0.055);
+  --site-grid-primary-opacity: 0.82;
+  --site-grid-secondary-opacity: 0.2;
+  --site-portrait-grid-primary-opacity: 0.95;
+  --site-portrait-grid-secondary-opacity: 0.32;
   --site-focus: #60a5fa;
   --site-display-max: 18ch;
   --site-reading-max: 70ch;
@@ -160,6 +164,10 @@
     --site-surface-quiet: rgba(241, 245, 249, 0.7);
     --site-rule: rgba(51, 65, 85, 0.18);
     --site-grid: rgba(51, 65, 85, 0.055);
+    --site-grid-primary-opacity: 0.58;
+    --site-grid-secondary-opacity: 0.12;
+    --site-portrait-grid-primary-opacity: 0.65;
+    --site-portrait-grid-secondary-opacity: 0.18;
     --site-focus: #1d4ed8;
   }
 }
@@ -218,6 +226,10 @@
   --site-surface-quiet: rgba(241, 245, 249, 0.7);
   --site-rule: rgba(51, 65, 85, 0.18);
   --site-grid: rgba(51, 65, 85, 0.055);
+  --site-grid-primary-opacity: 0.58;
+  --site-grid-secondary-opacity: 0.12;
+  --site-portrait-grid-primary-opacity: 0.65;
+  --site-portrait-grid-secondary-opacity: 0.18;
   --site-focus: #1d4ed8;
 }
 
@@ -1003,15 +1015,92 @@ a:focus-visible {
 /*  Editorial primitives                                                      */
 /* -------------------------------------------------------------------------- */
 
+@keyframes editorial-grid-primary {
+  0% {
+    background-position: 0 0;
+    background-size: 3.5rem 3.5rem;
+    transform: scale(1.04) rotate(0deg) skew(0deg, 0deg);
+  }
+
+  16% {
+    background-position: 0.8rem -0.45rem;
+    background-size: 4.75rem 3rem;
+    transform: scale(1.045) rotate(-0.2deg) skew(0.7deg, -0.35deg);
+  }
+
+  33% {
+    background-position: -1.1rem 1.4rem;
+    background-size: 3.9rem 5.15rem;
+    transform: scale(1.05) rotate(0.35deg) skew(-1deg, 0.55deg);
+  }
+
+  50% {
+    background-position: 2rem -1rem;
+    background-size: 4rem 4rem;
+    transform: scale(1.04) rotate(0deg) skew(0deg, 0deg);
+  }
+
+  68% {
+    background-position: 3.55rem 1.75rem;
+    background-size: 2.85rem 4.4rem;
+    transform: scale(1.05) rotate(-0.45deg) skew(0.85deg, 0.6deg);
+  }
+
+  84% {
+    background-position: 5.4rem 2.3rem;
+    background-size: 4.5rem 3.2rem;
+    transform: scale(1.045) rotate(0.3deg) skew(-0.65deg, -0.45deg);
+  }
+
+  100% {
+    background-position: 7rem 3.5rem;
+    background-size: 3.5rem 3.5rem;
+    transform: scale(1.04) rotate(0deg) skew(0deg, 0deg);
+  }
+}
+
+@keyframes editorial-grid-secondary {
+  0% {
+    background-position: 0 0;
+    background-size: 7rem 5rem;
+    transform: scale(1.045) rotate(0deg) skew(0deg, 0deg);
+  }
+
+  22% {
+    background-position: -1.5rem 1rem;
+    background-size: 8.5rem 4.25rem;
+    transform: scale(1.055) rotate(0.8deg) skew(1.15deg, -0.5deg);
+  }
+
+  47% {
+    background-position: 2.5rem -1.75rem;
+    background-size: 6.25rem 6.25rem;
+    transform: scale(1.05) rotate(-0.35deg) skew(-0.8deg, 0.75deg);
+  }
+
+  73% {
+    background-position: 6.25rem 3.5rem;
+    background-size: 7.75rem 5.5rem;
+    transform: scale(1.055) rotate(-0.9deg) skew(-1.3deg, 0.55deg);
+  }
+
+  100% {
+    background-position: 14rem 10rem;
+    background-size: 7rem 5rem;
+    transform: scale(1.045) rotate(0deg) skew(0deg, 0deg);
+  }
+}
+
 .editorial-page {
   position: relative;
   overflow: clip;
 }
 
-.editorial-page::before {
+.editorial-page::before,
+.editorial-page::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -4rem;
   z-index: -1;
   background-image:
     linear-gradient(var(--site-grid) 1px, transparent 1px),
@@ -1019,6 +1108,17 @@ a:focus-visible {
   background-size: 3.5rem 3.5rem;
   mask-image: linear-gradient(to bottom, black, transparent 72%);
   pointer-events: none;
+}
+
+.editorial-page::before {
+  opacity: var(--site-grid-primary-opacity);
+  animation: editorial-grid-primary 34s linear infinite;
+}
+
+.editorial-page::after {
+  background-size: 7rem 5rem;
+  opacity: var(--site-grid-secondary-opacity);
+  animation: editorial-grid-secondary 41s linear infinite;
 }
 
 .page-section {
@@ -1855,12 +1955,32 @@ a:focus-visible {
 .home-portrait-grid {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   border-radius: inherit;
+  pointer-events: none;
+}
+
+.home-portrait-grid::before,
+.home-portrait-grid::after {
+  content: "";
+  position: absolute;
+  inset: -3rem;
   background-image:
     linear-gradient(var(--site-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--site-grid) 1px, transparent 1px);
-  background-size: 2.5rem 2.5rem;
+  background-size: 3.5rem 3.5rem;
   pointer-events: none;
+}
+
+.home-portrait-grid::before {
+  opacity: var(--site-portrait-grid-primary-opacity);
+  animation: editorial-grid-primary 34s linear infinite;
+}
+
+.home-portrait-grid::after {
+  background-size: 7rem 5rem;
+  opacity: var(--site-portrait-grid-secondary-opacity);
+  animation: editorial-grid-secondary 41s linear infinite;
 }
 
 .home-portrait {

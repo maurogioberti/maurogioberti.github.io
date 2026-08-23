@@ -8,6 +8,8 @@ import { buildHomeStructuredData } from '@/core/crosscutting/seo/structuredData'
 import { SectionHeading } from '../editorial/SectionHeading';
 import { JsonLd } from '../JsonLd';
 
+const SITE_SOURCE_URL = 'https://github.com/maurogioberti/maurogioberti.github.io';
+
 function normalizeInternalUrl(url: string | undefined): string | undefined {
   if (!url) {
     return undefined;
@@ -47,7 +49,7 @@ export async function EditorialHome() {
             <div><dt>Experience</dt><dd>{profile.yearsOfExperience}+ years</dd></div>
             <div><dt>Published</dt><dd>{posts.length} articles</dd></div>
             <div><dt>Speaking</dt><dd>{talks.length} sessions</dd></div>
-            <div><dt>Proof</dt><dd>{recommendations.length} recommendations</dd></div>
+            <div><dt>Proof</dt><dd>{recommendations.length} recs</dd></div>
           </dl>
         </div>
 
@@ -194,6 +196,18 @@ export async function EditorialHome() {
               </li>
             ))}
           </ol>
+          <aside className="home-source-callout" aria-label="Website source code">
+            <div>
+              <p className="technical-label">Feeling curious?</p>
+              <p>Dive into the source straight from the heart of my code.</p>
+            </div>
+            <a href={SITE_SOURCE_URL} target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.207 11.388.6.113.793-.26.793-.577v-2.2c-3.338.725-4.037-1.61-4.037-1.61-.547-1.388-1.334-1.757-1.334-1.757-1.089-.744.083-.729.083-.729 1.205.084 1.838 1.24 1.838 1.24 1.07 1.834 2.809 1.305 3.495.997.11-.775.419-1.305.763-1.605-2.665-.303-5.467-1.332-5.467-5.931 0-1.31.468-2.381 1.235-3.221-.123-.303-.534-1.523.118-3.176 0 0 1.007-.322 3.3 1.233.96-.267 1.99-.4 3.013-.405 1.024.005 2.053.138 3.013.405 2.292-1.556 3.3-1.233 3.3-1.233.652 1.653.241 2.873.118 3.176.768.84 1.234 1.911 1.234 3.221 0 4.61-2.807 5.624-5.479 5.922.43.373.812 1.103.812 2.222v3.293c0 .32.19.694.8.576C20.565 21.8 24 17.3 24 12 24 5.37 18.63 0 12 0z" />
+              </svg>
+              <span>Discover the magic inside</span>
+            </a>
+          </aside>
           <div className="home-closing editorial-surface">
             <div>
               <p className="technical-label">Evidence-grounded Q&A</p>

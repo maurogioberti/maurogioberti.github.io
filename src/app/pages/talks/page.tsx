@@ -17,13 +17,11 @@ export const metadata: Metadata = talkMetadata;
 const STATUS_LABELS = {
   [PRESENTATION_STATUS.UPCOMING]: 'Upcoming',
   [PRESENTATION_STATUS.ONGOING]: 'Live today',
-  [PRESENTATION_STATUS.PAST]: 'Past session',
+  [PRESENTATION_STATUS.PAST]: 'Past event',
 };
 
 export default async function TalksPage() {
   const { talks } = await talksViewModel();
-  const featuredTalk = talks.find((talk) => talk.status !== PRESENTATION_STATUS.PAST) || talks[0];
-  const archiveTalks = talks.filter((talk) => talk.id !== featuredTalk?.id);
 
   return (
     <div className="editorial-page talks-index-page">
@@ -45,10 +43,7 @@ export default async function TalksPage() {
           <h1 id="talks-title">Practical sessions built from real engineering decisions.</h1>
         </div>
         <div className="talks-index-summary">
-          <p>
-            Conference talks and live demos connect architecture choices to code, testing,
-            repositories, slides, recordings, and lessons teams can apply.
-          </p>
+          <p>Conference talks and live demos connect architecture decisions to code, slides, recordings, and reusable lessons.</p>
           <div>
             <span><strong>{talks.length}</strong> session records</span>
             <Link href={ROUTES.speaker}>Speaker profile →</Link>
@@ -56,62 +51,43 @@ export default async function TalksPage() {
         </div>
       </section>
 
-      {featuredTalk ? (
-        <section className="site-shell talk-featured editorial-surface" aria-labelledby="featured-talk-title">
-          <Link href={ROUTES.talk(featuredTalk.slug, featuredTalk.sponsorSlug)} className="talk-featured-image" aria-label={`Open ${featuredTalk.title}`}>
-            <Image src={featuredTalk.thumbnailUrl} alt="" width={1200} height={630} priority />
-            <span className="talk-status" data-status={featuredTalk.status}>{STATUS_LABELS[featuredTalk.status]}</span>
-          </Link>
-          <div className="talk-featured-copy">
-            <p className="technical-label">Featured session · {formatDate(featuredTalk.date)}</p>
-            <h2 id="featured-talk-title"><Link href={ROUTES.talk(featuredTalk.slug, featuredTalk.sponsorSlug)}>{featuredTalk.title}</Link></h2>
-            <p className="talk-event-name">{featuredTalk.eventName || featuredTalk.sponsor}</p>
-            <p>{toPlainText(featuredTalk.description)}</p>
-            <dl>
-              <div><dt>Format</dt><dd>{featuredTalk.type}</dd></div>
-              <div><dt>Language</dt><dd>{featuredTalk.language}</dd></div>
-              <div><dt>Place</dt><dd>{featuredTalk.location || featuredTalk.place}</dd></div>
-            </dl>
-            <Link href={ROUTES.talk(featuredTalk.slug, featuredTalk.sponsorSlug)} className="editorial-link">Open session & resources</Link>
-          </div>
-        </section>
-      ) : null}
-
-      <section className="page-section" aria-labelledby="talk-archive-title">
-        <div className="site-shell">
-          <header className="talk-archive-heading">
-            <div>
-              <p className="section-eyebrow">Session archive</p>
-              <h2 id="talk-archive-title">Events, resources, and recordings.</h2>
-            </div>
-            <Link href={ROUTES.recordings} className="editorial-link">Browse recording library</Link>
-          </header>
-          <div className="talk-archive-grid">
-            {archiveTalks.map((talk, index) => (
-              <article className="talk-archive-card editorial-surface" key={talk.id}>
-                <Link href={ROUTES.talk(talk.slug, talk.sponsorSlug)} className="talk-archive-image" aria-label={`Open ${talk.title}`}>
-                  <Image src={talk.thumbnailUrl} alt="" width={640} height={336} />
-                  <span className="talk-status" data-status={talk.status}>{STATUS_LABELS[talk.status]}</span>
-                </Link>
-                <div className="talk-archive-content">
-                  <div className="talk-archive-topline">
-                    <span className="evidence-index">{String(index + 2).padStart(2, '0')}</span>
-                    <span className="technical-label">{formatDate(talk.date)} · {talk.language}</span>
-                  </div>
-                  <h3><Link href={ROUTES.talk(talk.slug, talk.sponsorSlug)}>{talk.title}</Link></h3>
-                  <p className="talk-event-name">{talk.eventName || talk.sponsor}</p>
-                  <p>{toPlainText(talk.description)}</p>
-                  <div className="talk-artifact-flags">
-                    {talk.slidesUrl ? <span>Slides</span> : null}
-                    {talk.videoUrl ? <span>Recording</span> : null}
-                    {talk.repositoryUrl ? <span>Code</span> : null}
-                    {talk.postUrl ? <span>Article</span> : null}
-                  </div>
+      <section className="site-shell talk-card-grid" aria-label="Talks and presentations">
+        {talks.map((talk) => (
+          <article className="talk-card editorial-surface" key={talk.id}>
+            <Link href={ROUTES.talk(talk.slug, talk.sponsorSlug)} className="talk-card-link">
+              <div className="talk-card-media">
+                <Image
+                  src={talk.thumbnailUrl}
+                  alt={`Event artwork for ${talk.title}`}
+                  width={640}
+                  height={336}
+                  priority={talk.status !== PRESENTATION_STATUS.PAST}
+                />
+                <span className="talk-sponsor">{talk.sponsor}</span>
+                <span className="talk-status" data-status={talk.status}>{STATUS_LABELS[talk.status]}</span>
+                <div className="talk-card-media-meta">
+                  <span>{formatDate(talk.date)}</span>
+                  <span>{talk.type}</span>
                 </div>
-              </article>
-            ))}
-          </div>
-        </div>
+              </div>
+              <div className="talk-card-body">
+                <h2>{talk.title}</h2>
+                <p className="talk-card-event">{talk.eventName || talk.sponsor}</p>
+                <p className="talk-card-location"><strong>Where:</strong> {talk.place}{talk.location ? ` · ${talk.location}` : ''}</p>
+                <p className="talk-card-description">{toPlainText(talk.description)}</p>
+                <div className="talk-card-artifacts" aria-label="Available session material">
+                  {talk.videoUrl ? <span data-kind="recording">Recording available</span> : null}
+                  {talk.slidesUrl ? <span data-kind="slides">Slides available</span> : null}
+                  {talk.repositoryUrl ? <span data-kind="code">Code available</span> : null}
+                </div>
+                <div className="talk-card-tags" aria-label="Talk topics">
+                  {talk.tags.slice(0, 3).map((tag) => <span className="tag" key={tag}>{tag}</span>)}
+                  {talk.tags.length > 3 ? <span className="tag">+{talk.tags.length - 3}</span> : null}
+                </div>
+              </div>
+            </Link>
+          </article>
+        ))}
       </section>
     </div>
   );

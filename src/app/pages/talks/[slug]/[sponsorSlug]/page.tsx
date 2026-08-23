@@ -23,6 +23,7 @@ type TalkResource = {
   description: string;
   href: string;
   marker: string;
+  icon: string;
   internal?: boolean;
 };
 
@@ -61,13 +62,13 @@ export default async function TalkPage({ params }: TalksPageProps) {
     { label: 'Argentina', value: talk.date.toLocaleTimeString('en-US', { ...timeOptions, timeZone: 'America/Argentina/Buenos_Aires' }) },
   ];
   const resources: TalkResource[] = [
-    talk.slidesUrl ? { label: 'Presentation slides', description: 'Review the complete slide deck.', href: talk.slidesUrl, marker: 'SLIDES' } : undefined,
-    talk.videoUrl ? { label: 'Talk recording', description: 'Watch the recorded conference session.', href: talk.videoUrl, marker: 'VIDEO' } : undefined,
-    talk.demoVideoUrl ? { label: 'Demo video', description: 'Watch the implementation demonstration.', href: talk.demoVideoUrl, marker: 'DEMO' } : undefined,
-    talk.repositoryUrl ? { label: 'Code repository', description: 'Inspect the code samples and implementation.', href: talk.repositoryUrl, marker: 'CODE' } : undefined,
-    talk.resourcesUrl && talk.resourcesUrl !== talk.repositoryUrl ? { label: 'Additional resources', description: 'Open the supplementary material.', href: talk.resourcesUrl, marker: 'FILES' } : undefined,
-    talk.postUrl ? { label: 'Related article', description: 'Read the written engineering context.', href: internalPostHref(talk.postUrl), marker: 'READ', internal: true } : undefined,
-    talk.feedbackUrl ? { label: 'Feedback form', description: 'Share feedback about the session.', href: talk.feedbackUrl, marker: 'NOTE' } : undefined,
+    talk.slidesUrl ? { label: 'Presentation slides', description: 'Review the complete slide deck.', href: talk.slidesUrl, marker: 'SLIDES', icon: '📊' } : undefined,
+    talk.videoUrl ? { label: 'Talk recording', description: 'Watch the recorded conference session.', href: talk.videoUrl, marker: 'VIDEO', icon: '🎬' } : undefined,
+    talk.demoVideoUrl ? { label: 'Demo video', description: 'Watch the implementation demonstration.', href: talk.demoVideoUrl, marker: 'DEMO', icon: '🧪' } : undefined,
+    talk.repositoryUrl ? { label: 'Code repository', description: 'Inspect the code samples and implementation.', href: talk.repositoryUrl, marker: 'CODE', icon: '💻' } : undefined,
+    talk.resourcesUrl && talk.resourcesUrl !== talk.repositoryUrl ? { label: 'Additional resources', description: 'Open the supplementary material.', href: talk.resourcesUrl, marker: 'FILES', icon: '📚' } : undefined,
+    talk.postUrl ? { label: 'Related article', description: 'Read the written engineering context.', href: internalPostHref(talk.postUrl), marker: 'READ', icon: '📝', internal: true } : undefined,
+    talk.feedbackUrl ? { label: 'Feedback form', description: 'Share feedback about the session.', href: talk.feedbackUrl, marker: 'NOTE', icon: '✍️' } : undefined,
   ].filter(Boolean) as TalkResource[];
 
   return (
@@ -144,7 +145,10 @@ export default async function TalkPage({ params }: TalksPageProps) {
               {resources.map((resource, index) => {
                 const content = (
                   <>
-                    <span className="evidence-index">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="talk-resource-topline">
+                      <span className="evidence-index">{String(index + 1).padStart(2, '0')}</span>
+                      <span className="talk-resource-icon" aria-hidden="true">{resource.icon}</span>
+                    </span>
                     <span className="technical-label">{resource.marker}</span>
                     <h3>{resource.label}</h3>
                     <p>{resource.description}</p>

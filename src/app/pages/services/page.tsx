@@ -38,26 +38,15 @@ export default async function ServicesPage() {
       <section className="site-shell services-hero" aria-labelledby="services-title">
         <div>
           <p className="section-eyebrow">Focused collaboration · evidence-led practice</p>
-          <h1 id="services-title">Ways I can help your team make better technical decisions.</h1>
-        </div>
-        <div className="services-hero-summary editorial-surface">
-          <p>{profile.conciseDescription}</p>
-          <p>
-            Each engagement draws on the same work documented across my professional timeline,
-            technical writing, talks, repositories, and public recommendations.
+          <h1 id="services-title">Technical help for stronger engineering teams.</h1>
+          <p className="services-hero-lede">
+            Technical interviews, .NET system delivery, and practical mentorship for teams and engineers.
           </p>
-          <a href={`mailto:${profile.email}`} className="editorial-link">Start with a short brief</a>
         </div>
       </section>
 
-      <section className="page-section" aria-labelledby="service-options-title">
+      <section className="page-section services-options" aria-label="Available services">
         <div className="site-shell">
-          <SectionHeading
-            eyebrow="Current offers"
-            title="Three focused ways to work together."
-            description="Clear scope, practical engineering context, and an honest availability signal for each type of engagement."
-            id="service-options-title"
-          />
           <div className="services-grid">
             {services.map((service, index) => {
               const context = SERVICE_CONTEXT[index];
@@ -81,6 +70,16 @@ export default async function ServicesPage() {
               );
             })}
           </div>
+          <aside className="services-evidence-note editorial-surface" aria-label="Evidence behind the services">
+            <div>
+              <p className="technical-label">Evidence before promises</p>
+              <p>{profile.conciseDescription}</p>
+            </div>
+            <div>
+              <p>Each offer is grounded in the professional timeline, writing, talks, repositories, and public recommendations.</p>
+              <Link href={ROUTES.resume} className="editorial-link">Review the experience</Link>
+            </div>
+          </aside>
         </div>
       </section>
 

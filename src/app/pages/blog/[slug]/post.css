@@ -4,9 +4,9 @@
 
 .blog-article-hero {
   display: grid;
-  gap: 2.5rem;
+  gap: 1.5rem;
   align-items: center;
-  padding-block: clamp(3rem, 8vw, 6rem);
+  padding-block: clamp(2.25rem, 5vw, 4rem);
 }
 
 .blog-article-heading {
@@ -14,13 +14,13 @@
 }
 
 .blog-article-heading > .technical-label {
-  margin-top: 2rem;
+  margin-top: 1.25rem;
 }
 
 .blog-article-heading h1 {
   max-width: 17ch;
-  margin: 0.8rem 0 1.25rem;
-  font-size: clamp(2.4rem, 6vw, 5.25rem);
+  margin: 0.65rem 0 0.9rem;
+  font-size: clamp(2.2rem, 4.75vw, 4.25rem);
   letter-spacing: -0.055em;
   line-height: 1.02;
 }
@@ -28,14 +28,14 @@
 .blog-article-description {
   max-width: 62ch;
   color: var(--vs-foreground-muted);
-  font-size: 1.06rem;
+  font-size: 0.98rem;
 }
 
 .blog-topic-list {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-  margin-top: 1.25rem;
+  margin-top: 0.9rem;
 }
 
 .blog-author {
@@ -43,8 +43,8 @@
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0.75rem;
   align-items: center;
-  margin-top: 2rem;
-  padding-top: 1.25rem;
+  margin-top: 1.25rem;
+  padding-top: 0.9rem;
   border-top: 1px solid var(--site-rule);
 }
 

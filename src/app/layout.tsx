@@ -3,6 +3,7 @@ import './globals.css';
 import { Inter } from 'next/font/google';
 import { Suspense } from 'react';
 
+import { Analytics } from '@/app/components/Analytics';
 import { PageLoadProgress } from '@/app/components/PageLoadProgress';
 import { extensionHydrationCleanupScript, themeInitScript } from '@/app/components/theme/theme';
 import layoutMetadata from '@/core/crosscutting/seo/layout';
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <PageLoadProgress />
         </Suspense>
         {children}
+        <Analytics />
       </body>
     </html>
   );

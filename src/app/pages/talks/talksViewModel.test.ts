@@ -1,229 +1,107 @@
+import { container } from '@/core/crosscutting/injection/DependencyInjectionContainer';
 import { Presentation, PRESENTATION_TYPE } from '@/core/domain/model/Presentation';
-import { PresentationRepository } from '@/core/domain/repository/PresentationRepository';
-import { PresentationService } from '@/core/domain/services/PresentationService';
-import { PresentationRepositoryImpl } from '@/core/infrastructure/repository/PresentationRepositoryImpl';
-import { faker } from '@faker-js/faker';
-import { beforeEach, describe, expect, jest, test } from '@jest/globals';
+import { afterEach, describe, expect, jest, test } from '@jest/globals';
 
-describe("PresentationRepositoryImpl", () => {
-  const MIN_PRESENTATIONS = 3;
-  const MAX_PRESENTATIONS = 10;
+import {
+  talkPaginationParamsViewModel,
+  talksViewModel,
+} from './talksViewModel';
 
-  let presentationService: PresentationService;
-  let presentationRepository: PresentationRepository;
-  
-  const MOCK_SLUG = "mock-presentation-slug";
-  const MOCK_SPONSOR_SLUG = "mock-sponsor-slug";
-  const PRESENTATION_NOT_FOUND_ERROR = `Presentation with slug '${MOCK_SLUG}' and sponsor '${MOCK_SPONSOR_SLUG}' not found`;
-
-  beforeEach(() => {
-    presentationService = {
-      fetchPresentations: jest.fn(),
-    } as unknown as PresentationService;
-    presentationRepository = new PresentationRepositoryImpl(presentationService);
+describe('talksViewModel', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
-  test("getAllPresentations should return all presentations from the service", async () => {
-    const presentationsCount = faker.number.int({ min: MIN_PRESENTATIONS, max: MAX_PRESENTATIONS });
-    const mockPresentations = Array.from({ length: presentationsCount }, () => 
-      new Presentation(
-        faker.string.uuid(),
-        faker.lorem.sentence(),
-        faker.lorem.slug(),
-        faker.company.name(),
-        faker.lorem.slug(),
-        PRESENTATION_TYPE.ONLINE,
-        faker.lorem.paragraph(),
-        faker.location.city(),
-        faker.location.country(),
-        faker.date.recent(),
-        faker.image.url(),
-        faker.company.name(),
-        faker.location.streetAddress(),
-        faker.internet.url(),
-        faker.internet.url(),
-        faker.internet.url(),
-        faker.internet.url(),
-        faker.internet.url(),
-        faker.internet.url(),
-        faker.internet.url(),
-        faker.internet.url(),
-        [faker.lorem.word(), faker.lorem.word()]
-      )
-    );
+  test('should paginate session records without changing the complete collection count', async () => {
+    mockTalks(buildTalks(21));
 
-    (presentationService.fetchPresentations as jest.MockedFunction<typeof presentationService.fetchPresentations>)
-      .mockResolvedValue(mockPresentations);
-    const result = await presentationRepository.getAllPresentations();
+    const firstPage = await talksViewModel();
+    const secondPage = await talksViewModel(2);
 
-    expect(presentationService.fetchPresentations).toHaveBeenCalled();
-    expect(result).toHaveLength(presentationsCount);
-    expect(result.every((p: unknown) => p instanceof Presentation)).toBe(true);
+    expect(firstPage.talks).toHaveLength(20);
+    expect(firstPage.totalTalks).toBe(21);
+    expect(firstPage.pagination.hasNext).toBe(true);
+    expect(secondPage.talks).toHaveLength(1);
+    expect(secondPage.talks[0].title).toBe('Session 21');
+    expect(secondPage.pagination).toMatchObject({
+      rangeStart: 21,
+      rangeEnd: 21,
+      hasPrevious: true,
+      hasNext: false,
+    });
   });
 
-  test("getPresentationBySlug should return the presentation with matching slug and sponsorSlug", async () => {
-    const matchingPresentation = new Presentation(
-      faker.string.uuid(),
-      faker.lorem.sentence(),
-      MOCK_SLUG,
-      faker.company.name(),
-      MOCK_SPONSOR_SLUG,
-      PRESENTATION_TYPE.ONLINE,
-      faker.lorem.paragraph(),
-      faker.location.city(),
-      faker.location.country(),
-      faker.date.recent(),
-      faker.image.url(),
-      undefined,
-      undefined,
-      faker.internet.url(),
-      faker.internet.url(),
-      faker.internet.url(),
-      faker.internet.url(),
-      faker.internet.url(),
-      faker.internet.url(),
-      faker.internet.url(),
-      faker.internet.url(),
-      [faker.lorem.word(), faker.lorem.word()]
-    );
-
-    const otherPresentations = Array.from({ length: faker.number.int({ min: MIN_PRESENTATIONS, max: MAX_PRESENTATIONS }) }, () => 
-      new Presentation(
-        faker.string.uuid(),
-        faker.lorem.sentence(),
-        faker.lorem.slug(),
-        faker.company.name(),
-        faker.lorem.slug(),
-        PRESENTATION_TYPE.ONLINE,
-        faker.lorem.paragraph(),
-        faker.location.city(),
-        faker.location.country(),
-        faker.date.recent(),
-        faker.image.url(),
-        undefined,
-        undefined,
-        faker.internet.url(),
-        faker.internet.url(),
-        faker.internet.url(),
-        faker.internet.url(),
-        faker.internet.url(),
-        faker.internet.url(),
-        faker.internet.url(),
-        faker.internet.url(),
-        [faker.lorem.word(), faker.lorem.word()]
-      )
-    );
-
-    const mockPresentations = [matchingPresentation, ...otherPresentations];
-
-    (presentationService.fetchPresentations as jest.MockedFunction<typeof presentationService.fetchPresentations>)
-      .mockResolvedValue(mockPresentations);
-
-    const result = await presentationRepository.getPresentationBySlug(MOCK_SLUG, MOCK_SPONSOR_SLUG);
-
-    expect(presentationService.fetchPresentations).toHaveBeenCalled();
-    expect(result).toStrictEqual(matchingPresentation);
-  });
-
-  test("getPresentationBySlug should throw error when presentation is not found", async () => {
-    const mockPresentations = Array.from({ length: faker.number.int({ min: MIN_PRESENTATIONS, max: MAX_PRESENTATIONS }) }, () => 
-      new Presentation(
-        faker.string.uuid(),
-        faker.lorem.sentence(),
-        faker.lorem.slug(),
-        faker.company.name(),
-        faker.lorem.slug(),
-        PRESENTATION_TYPE.ONLINE,
-        faker.lorem.paragraph(),
-        faker.location.city(),
-        faker.location.country(),
-        faker.date.recent(),
-        faker.image.url(),
-        undefined,
-        undefined,
-        faker.internet.url(),
-        faker.internet.url(),
-        faker.internet.url(),
-        faker.internet.url(),
-        faker.internet.url(),
-        faker.internet.url(),
-        faker.internet.url(),
-        faker.internet.url(),
-        [faker.lorem.word(), faker.lorem.word()]
-      )
-    );
-
-    (presentationService.fetchPresentations as jest.MockedFunction<typeof presentationService.fetchPresentations>)
-      .mockResolvedValue(mockPresentations);
-
-    await expect(presentationRepository.getPresentationBySlug(MOCK_SLUG, MOCK_SPONSOR_SLUG))
-      .rejects.toThrow(PRESENTATION_NOT_FOUND_ERROR);
-
-    expect(presentationService.fetchPresentations).toHaveBeenCalled();
-  });
-
-  test("getPresentationBySlug should find presentation with matching slug and sponsorSlug only", async () => {
-    const presentationWithMatchingSlugOnly = new Presentation(
-      faker.string.uuid(),
-      faker.lorem.sentence(),
-      MOCK_SLUG,
-      faker.company.name(),
-      faker.lorem.slug(),
-      PRESENTATION_TYPE.ONLINE,
-      faker.lorem.paragraph(),
-      faker.location.city(),
-      faker.location.country(),
-      faker.date.recent(),
-      faker.image.url(),
-      undefined,
-      undefined,
-      faker.internet.url(),
-      faker.internet.url(),
-      faker.internet.url(),
-      faker.internet.url(),
-      faker.internet.url(),
-      faker.internet.url(),
-      faker.internet.url(),
-      faker.internet.url(),
-      [faker.lorem.word(), faker.lorem.word()]
-    );
-
-    const presentationWithMatchingSponsorOnly = new Presentation(
-      faker.string.uuid(),
-      faker.lorem.sentence(),
-      faker.lorem.slug(),
-      faker.company.name(),
-      MOCK_SPONSOR_SLUG,
-      PRESENTATION_TYPE.ONLINE,
-      faker.lorem.paragraph(),
-      faker.location.city(),
-      faker.location.country(),
-      faker.date.recent(),
-      faker.image.url(),
-      undefined,
-      undefined,
-      faker.internet.url(),
-      faker.internet.url(),
-      faker.internet.url(),
-      faker.internet.url(),
-      faker.internet.url(),
-      faker.internet.url(),
-      faker.internet.url(),
-      faker.internet.url(),
-      [faker.lorem.word(), faker.lorem.word()]
-    );
-
-    const mockPresentations = [
-      presentationWithMatchingSlugOnly,
-      presentationWithMatchingSponsorOnly
+  test('should use slug and sponsorSlug as deterministic date tie-breakers', async () => {
+    const date = new Date('2026-01-01T00:00:00Z');
+    const talks = [
+      buildTalk(2, date, 'same-talk', 'z-sponsor'),
+      buildTalk(1, date, 'same-talk', 'a-sponsor'),
     ];
+    mockTalks(talks);
 
-    (presentationService.fetchPresentations as jest.MockedFunction<typeof presentationService.fetchPresentations>)
-      .mockResolvedValue(mockPresentations);
+    const result = await talksViewModel();
 
-    await expect(presentationRepository.getPresentationBySlug(MOCK_SLUG, MOCK_SPONSOR_SLUG))
-      .rejects.toThrow(PRESENTATION_NOT_FOUND_ERROR);
+    expect(result.talks.map((talk) => talk.sponsorSlug)).toEqual(['a-sponsor', 'z-sponsor']);
+  });
 
-    expect(presentationService.fetchPresentations).toHaveBeenCalled();
+  test('should generate only numbered archive pages after page one', async () => {
+    mockTalks(buildTalks(41));
+
+    await expect(talkPaginationParamsViewModel()).resolves.toEqual([
+      { pageNumber: '2' },
+      { pageNumber: '3' },
+    ]);
+  });
+
+  test('should propagate errors from GetAllPresentationsUseCase', async () => {
+    const error = new Error('Unable to read talks');
+    const execute = jest.fn<() => Promise<never>>().mockRejectedValue(error);
+    jest.spyOn(container, 'resolve').mockReturnValue({ execute });
+
+    await expect(talksViewModel()).rejects.toThrow(error);
   });
 });
+
+function buildTalks(count: number): Presentation[] {
+  return Array.from({ length: count }, (_, index) => {
+    const number = index + 1;
+    return buildTalk(
+      number,
+      new Date(Date.UTC(2026, 0, count - index)),
+      `session-${number}`,
+      `sponsor-${number}`
+    );
+  });
+}
+
+function buildTalk(number: number, date: Date, slug: string, sponsorSlug: string): Presentation {
+  return new Presentation(
+    number.toString(),
+    `Session ${number}`,
+    slug,
+    `Sponsor ${number}`,
+    sponsorSlug,
+    PRESENTATION_TYPE.ONLINE,
+    `Description ${number}`,
+    'Online',
+    'English',
+    date,
+    `/session-${number}.png`,
+    `Event ${number}`,
+    'Madrid, Spain',
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    ['testing']
+  );
+}
+
+function mockTalks(talks: Presentation[]): void {
+  const execute = jest.fn<() => Promise<Presentation[]>>().mockResolvedValue(talks);
+  jest.spyOn(container, 'resolve').mockReturnValue({ execute });
+}

@@ -1325,7 +1325,7 @@ a:focus-visible {
 .talk-card-grid {
   display: grid;
   gap: 1.25rem;
-  padding-bottom: clamp(3.5rem, 7vw, 6rem);
+  padding-bottom: clamp(1.75rem, 4vw, 3rem);
 }
 
 .talk-card {
@@ -2389,7 +2389,7 @@ a:focus-visible {
 .blog-card-grid {
   display: grid;
   gap: 1.25rem;
-  padding-bottom: clamp(3.5rem, 7vw, 6rem);
+  padding-bottom: clamp(1.75rem, 4vw, 3rem);
 }
 
 .blog-card {
@@ -2488,6 +2488,107 @@ a:focus-visible {
 @media (min-width: 64rem) {
   .blog-card-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Collection pagination                                                     */
+/* -------------------------------------------------------------------------- */
+
+.collection-pagination {
+  display: grid;
+  gap: 1rem;
+  padding-bottom: clamp(3.5rem, 7vw, 6rem);
+}
+
+.collection-pagination-summary {
+  color: var(--vs-foreground-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.collection-pagination nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  padding-top: 1rem;
+  border-top: 1px solid var(--site-rule);
+}
+
+.collection-pagination-direction {
+  min-width: 0;
+}
+
+.collection-pagination-direction a,
+.collection-pagination-direction span,
+.collection-pagination-pages a,
+.collection-pagination-pages span {
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--site-rule);
+  border-radius: 0.65rem;
+  padding: 0.55rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.collection-pagination-direction a,
+.collection-pagination-pages a {
+  color: var(--vs-primary-light);
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.collection-pagination-direction a:hover,
+.collection-pagination-pages a:hover {
+  border-color: color-mix(in srgb, var(--vs-primary) 60%, var(--site-rule));
+  background: var(--site-surface-quiet);
+}
+
+.collection-pagination-direction span[aria-disabled="true"] {
+  color: var(--vs-foreground-muted);
+  opacity: 0.55;
+}
+
+.collection-pagination-next {
+  text-align: right;
+}
+
+.collection-pagination-pages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  list-style: none;
+}
+
+.collection-pagination-pages span[aria-current="page"] {
+  border-color: var(--vs-primary);
+  background: var(--vs-primary);
+  color: #fff;
+}
+
+.collection-pagination-pages span[aria-hidden="true"] {
+  min-width: auto;
+  border-color: transparent;
+  padding-inline: 0.2rem;
+  color: var(--vs-foreground-muted);
+}
+
+@media (max-width: 39.99rem) {
+  .collection-pagination nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .collection-pagination-pages {
+    grid-column: 1 / -1;
+    grid-row: 1;
   }
 }
 

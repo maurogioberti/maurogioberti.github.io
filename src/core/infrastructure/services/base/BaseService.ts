@@ -22,33 +22,30 @@ export abstract class BaseService {
   }
 
   async fetchContent<T>(folderPath: string): Promise<T[]> {
-    return new Promise<T[]>((resolve, reject) => {
-      try {
-        const absoluteFolderPath = path.resolve(process.cwd(), `src/data/${folderPath}`);
-        const files = fs.readdirSync(absoluteFolderPath);
-        const data: T[] = [];
+    const absoluteFolderPath = path.resolve(process.cwd(), `src/data/${folderPath}`);
+    const metadataFiles = fs.readdirSync(absoluteFolderPath, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name.endsWith('.json'))
+      .map((entry) => entry.name)
+      .sort((left, right) => left.localeCompare(right));
+    const data: T[] = [];
 
-        for (const file of files) {
-          if (file.endsWith('.json')) {
-            const jsonFilePath = path.join(absoluteFolderPath, file);
-            const fileContent = JSON.parse(fs.readFileSync(path.join(absoluteFolderPath, file), 'utf-8'));
+    for (const file of metadataFiles) {
+      const jsonFilePath = path.join(absoluteFolderPath, file);
+      const htmlFilePath = jsonFilePath.replace(/\.json$/, '.html');
 
-            const htmlFilePath = jsonFilePath.replace('.json', '.html');
-            if (fs.existsSync(htmlFilePath)) {
-              try {
-                fileContent.content = fs.readFileSync(htmlFilePath, 'utf-8');
-              } catch (htmlError) {
-                console.error(`Failed to read HTML file: ${htmlFilePath}`, htmlError);
-              }
-            }
-
-            data.push(fileContent);
-          }
-        }
-        resolve(data);
-      } catch (error) {
-        reject(error);
+      if (!fs.existsSync(htmlFilePath)) {
+        throw new Error(`Missing companion HTML file for content metadata: ${jsonFilePath}`);
       }
-    });
+
+      try {
+        const fileContent = JSON.parse(fs.readFileSync(jsonFilePath, 'utf-8'));
+        fileContent.content = fs.readFileSync(htmlFilePath, 'utf-8');
+        data.push(fileContent as T);
+      } catch (error) {
+        throw new Error(`Failed to load content metadata: ${jsonFilePath}`, { cause: error });
+      }
+    }
+
+    return data;
   }
 }

@@ -29,7 +29,7 @@ export const ASK_MAURO_API_URL = `${API_ORIGIN}/api/ask`;
 export const QUESTION_MAX_LENGTH = 500;
 export const MAX_ANSWER_CARDS = 3;
 
-const CARD_KINDS = ['project', 'talk', 'article', 'experience', 'recording'] as const;
+const CARD_KINDS = ['project', 'talk', 'article', 'experience', 'recording', 'web'] as const;
 
 export type AskCardKind = (typeof CARD_KINDS)[number];
 

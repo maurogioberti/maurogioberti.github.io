@@ -466,9 +466,18 @@ function LinkedText({ text }: { text: string }) {
 }
 
 function AnswerCardView({ card }: { card: AskCard }) {
+  const isExternal = card.kind === 'web';
   return (
-    <div className="rounded-xl border border-vs-border bg-vs-background/60 p-3">
-      <span className="tag capitalize">{card.kind}</span>
+    <div
+      className={
+        isExternal
+          ? 'rounded-xl border border-dashed border-vs-border bg-vs-background/30 p-3'
+          : 'rounded-xl border border-vs-border bg-vs-background/60 p-3'
+      }
+    >
+      <span className={isExternal ? 'tag opacity-70' : 'tag capitalize'}>
+        {isExternal ? 'Public web' : card.kind}
+      </span>
       <p className="mt-2 line-clamp-2 text-sm font-semibold text-vs-heading">{card.title}</p>
       {card.subtitle !== undefined && (
         <p className="mt-1 line-clamp-1 text-xs text-vs-foreground-muted">{card.subtitle}</p>

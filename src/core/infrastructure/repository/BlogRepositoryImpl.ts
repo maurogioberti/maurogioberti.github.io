@@ -2,12 +2,9 @@ import { BlogRepository } from '@/core/domain/repository/BlogRepository';
 
 import { Post } from '../../domain/model/Post';
 import { BlogService } from '../../domain/services/BlogService';
-import { BaseRepository } from './base/BaseRepository';
 
-export class BlogRepositoryImpl extends BaseRepository implements BlogRepository {
-  constructor(private readonly blogService: BlogService) {
-    super();
-  }
+export class BlogRepositoryImpl implements BlogRepository {
+  constructor(private readonly blogService: BlogService) {}
 
   async getLastPosts(count: number): Promise<Post[]> {
     const posts = await this.getPosts();

@@ -1,14 +1,12 @@
-import { BaseRepository } from "./base/BaseRepository";
 import { Profile } from "../../domain/model/Profile";
 import { ProfileRepository } from "../../domain/repository/ProfileRepository";
 import { ProfileService } from "../../domain/services/ProfileService";
 import { Automapper } from "../../crosscutting/mapping/Automapper";
 
-export class ProfileRepositoryImpl extends BaseRepository implements ProfileRepository {
+export class ProfileRepositoryImpl implements ProfileRepository {
   private profileService: ProfileService;
 
   constructor(profileService: ProfileService) {
-    super();
     this.profileService = profileService;
   }
 

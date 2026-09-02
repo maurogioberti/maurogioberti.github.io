@@ -7,18 +7,14 @@ describe("BaseService", () => {
     jest.restoreAllMocks();
   });
 
-  test("getInterface should return the interface name by removing 'Impl' suffix from the class name", () => {
-    class TestServiceImpl extends BaseService {}
-    const result = TestServiceImpl.getInterface();
-    const expectedInterfaceName = "TestService";
-    expect(result).toBe(expectedInterfaceName);
-  });
-
-  test("getInterface should return the same name if 'Impl' suffix is not present", () => {
+  test('fetchData resolves the JSON module under src/data', async () => {
     class TestService extends BaseService {}
-    const result = TestService.getInterface();
-    const expectedInterfaceName = "TestService";
-    expect(result).toBe(expectedInterfaceName);
+    const service = new TestService();
+
+    const profile = await service.fetchData<{ name: string; lastName: string }>('profile');
+
+    expect(profile.name).toBe('Mauro');
+    expect(profile.lastName).toBe('Gioberti');
   });
 
   test('fetchContent should count only immediate regular JSON files and attach companion HTML', async () => {

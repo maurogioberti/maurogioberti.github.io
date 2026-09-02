@@ -1,93 +1,115 @@
 import { faker } from '@faker-js/faker';
-import { beforeEach, describe, expect, test } from '@jest/globals';
+import { beforeEach, describe, expect, jest, test } from '@jest/globals';
 
 import { DependencyInjectionContainer } from './DependencyInjectionContainer';
+import { token } from './Token';
 
-describe("DependencyInjectionContainer", () => {
+interface Counter {
+  id: number;
+}
+
+describe('DependencyInjectionContainer', () => {
   let container: DependencyInjectionContainer;
 
   beforeEach(() => {
     container = new DependencyInjectionContainer();
   });
 
-  test("should register and resolve a dependency", () => {
-    const dependencyKey = faker.lorem.word();
-    const dependencyValue = faker.number.int();
+  test('registers and resolves a dependency, typed by its token', () => {
+    const VALUE = token<{ value: number }>(faker.string.uuid());
+    const value = faker.number.int();
 
-    container.register(dependencyKey, () => ({ value: dependencyValue }));
-    const resolvedInstance = container.resolve<{ value: number }>(dependencyKey);
+    container.register(VALUE, () => ({ value }));
 
-    expect(resolvedInstance).toEqual({ value: dependencyValue });
+    // No generic argument: the type comes from the token.
+    expect(container.resolve(VALUE).value).toBe(value);
   });
 
-  test("should return the same instance for multiple resolves (singleton behavior)", () => {
-    let instanceCreationCount = 0;
-    const singletonKey = faker.lorem.word();
-    const EXPECTED_INSTANCE_CREATION_COUNT = 1;
+  test('returns the same instance on every resolve', () => {
+    const COUNTER = token<Counter>(faker.string.uuid());
+    let created = 0;
 
-    container.register(singletonKey, () => {
-      instanceCreationCount++;
-      return { id: instanceCreationCount };
-    });
+    container.register(COUNTER, () => ({ id: ++created }));
 
-    const firstInstance = container.resolve(singletonKey);
-    const secondInstance = container.resolve(singletonKey);
-
-    expect(firstInstance).toBe(secondInstance);
-    expect(instanceCreationCount).toBe(EXPECTED_INSTANCE_CREATION_COUNT);
+    expect(container.resolve(COUNTER)).toBe(container.resolve(COUNTER));
+    expect(created).toBe(1);
   });
 
-  test("should throw error when resolving unregistered key", () => {
-    const unregisteredKey = faker.lorem.word();
-    const EXPECTED_ERROR_MESSAGE = `No factory found for key: ${unregisteredKey}`;
+  test('throws, naming the key, when nothing is registered for a token', () => {
+    const key = faker.string.uuid();
 
-    expect(() => container.resolve(unregisteredKey)).toThrow(EXPECTED_ERROR_MESSAGE);
+    expect(() => container.resolve(token<unknown>(key))).toThrow(`No factory found for key: ${key}`);
   });
 
-  test("should support multiple different keys", () => {
-    const firstDependencyKey = faker.string.uuid();
-    const secondDependencyKey = faker.string.uuid();
-    const firstDependencyValue = faker.word.sample();
-    const secondDependencyValue = faker.word.sample();
+  test('keeps different tokens apart', () => {
+    const FIRST = token<string>(faker.string.uuid());
+    const SECOND = token<string>(faker.string.uuid());
+    const firstValue = faker.word.sample();
+    const secondValue = faker.word.sample();
 
-    container.register(firstDependencyKey, () => firstDependencyValue);
-    container.register(secondDependencyKey, () => secondDependencyValue);
+    container.register(FIRST, () => firstValue);
+    container.register(SECOND, () => secondValue);
 
-    expect(container.resolve(firstDependencyKey)).toBe(firstDependencyValue);
-    expect(container.resolve(secondDependencyKey)).toBe(secondDependencyValue);
+    expect(container.resolve(FIRST)).toBe(firstValue);
+    expect(container.resolve(SECOND)).toBe(secondValue);
   });
 
-  test("should resolve complex objects correctly", () => {
-    const userDependencyKey = faker.lorem.word();
-    const userDependencyValue = {
-      name: faker.person.fullName(),
-      age: faker.number.int(),
-    };
+  test('hands the factory a resolver so dependencies compose without a global', () => {
+    const LEAF = token<number>(faker.string.uuid());
+    const ROOT = token<{ leaf: number }>(faker.string.uuid());
+    const leaf = faker.number.int();
 
-    container.register(userDependencyKey, () => userDependencyValue);
-    const resolvedUser = container.resolve<{ name: string; age: number }>(userDependencyKey);
+    container.register(LEAF, () => leaf);
+    container.register(ROOT, (resolver) => ({ leaf: resolver.resolve(LEAF) }));
 
-    expect(resolvedUser).toEqual(userDependencyValue);
+    expect(container.resolve(ROOT)).toEqual({ leaf });
   });
 
-  test("should clear instances correctly when clear() is called", () => {
-    let instanceCreationCount = 0;
-    const key = faker.lorem.word();
-    const EXPECTED_FIRST_CREATION = 1;
-    const EXPECTED_SECOND_CREATION = 2;
+  test('reports whether a token is known', () => {
+    const KNOWN = token<number>(faker.string.uuid());
+    const UNKNOWN = token<number>(faker.string.uuid());
 
-    container.register(key, () => {
-      instanceCreationCount++;
-      return { id: instanceCreationCount };
-    });
+    container.register(KNOWN, () => 1);
 
-    const firstInstance = container.resolve<{ id: number }>(key);
-    expect(firstInstance.id).toBe(EXPECTED_FIRST_CREATION);
+    expect(container.has(KNOWN)).toBe(true);
+    expect(container.has(UNKNOWN)).toBe(false);
+  });
+
+  test('runs configure at most once, with the container', () => {
+    const setup = jest.fn<(target: DependencyInjectionContainer) => void>();
+
+    container.configure(setup);
+    container.configure(setup);
+
+    expect(setup).toHaveBeenCalledTimes(1);
+    expect(setup).toHaveBeenCalledWith(container);
+  });
+
+  test('override replaces what a token resolves to until clear()', () => {
+    const GREETER = token<{ greet: () => string }>(faker.string.uuid());
+
+    container.register(GREETER, () => ({ greet: () => 'real' }));
+    container.override(GREETER, { greet: () => 'fake' });
+
+    expect(container.resolve(GREETER).greet()).toBe('fake');
 
     container.clear();
 
-    const secondInstance = container.resolve<{ id: number }>(key);
-    expect(secondInstance.id).toBe(EXPECTED_SECOND_CREATION);
-    expect(firstInstance).not.toBe(secondInstance);
+    expect(container.resolve(GREETER).greet()).toBe('real');
+  });
+
+  test('clear drops resolved instances so the factory runs again', () => {
+    const COUNTER = token<Counter>(faker.string.uuid());
+    let created = 0;
+
+    container.register(COUNTER, () => ({ id: ++created }));
+
+    const first = container.resolve(COUNTER);
+    container.clear();
+    const second = container.resolve(COUNTER);
+
+    expect(first.id).toBe(1);
+    expect(second.id).toBe(2);
+    expect(first).not.toBe(second);
   });
 });

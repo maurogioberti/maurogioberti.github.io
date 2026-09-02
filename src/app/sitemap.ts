@@ -5,10 +5,7 @@ import { TALKS_PAGE_SIZE } from '@/app/pages/talks/talksViewModel';
 import { absoluteUrl, ROUTES } from '@/core/crosscutting/seo/site';
 import { getGeneratedPageNumbers } from '@/core/crosscutting/utils/pagination';
 
-import { setupDependencies } from '../di';
 import { sitemapViewModel } from './sitemapViewModel';
-
-setupDependencies();
 
 export const dynamic = 'force-static';
 

@@ -1,3 +1,4 @@
+import { DependencyIdentifiers } from '@/core/crosscutting/injection/DependencyIdentifiers';
 import { container } from '@/core/crosscutting/injection/DependencyInjectionContainer';
 import { Presentation, PRESENTATION_TYPE } from '@/core/domain/model/Presentation';
 import { faker } from '@faker-js/faker';
@@ -6,9 +7,6 @@ import { beforeEach, describe, expect, jest, test } from '@jest/globals';
 import { recordingsViewModel } from './recordingsViewModel';
 
 const RECORDINGS_PAGE = "recordings";
-const DEPENDENCY_ID_STANDALONE_SITE = 'GetStandaloneSiteUseCase';
-const DEPENDENCY_ID_PROFILE = 'GetProfileUseCase';
-const DEPENDENCY_ID_ALL_PRESENTATIONS = 'GetAllPresentationsUseCase';
 const FIRST_CALL_INDEX = 0;
 const PAGE_NAME_ARG_INDEX = 0;
 const PLACEHOLDERS_ARG_INDEX = 1;
@@ -104,10 +102,9 @@ const setupMocks = (
   const mockGetAllPresentationsUseCase = { execute: mockGetAllPresentationsExecute };
   const mockGetStandaloneSiteUseCase = { execute: mockGetStandaloneSiteExecute };
 
-  (container.resolve as jest.Mock)
-    .mockImplementationOnce(() => mockGetStandaloneSiteUseCase)
-    .mockImplementationOnce(() => mockGetProfileUseCase)
-    .mockImplementationOnce(() => mockGetAllPresentationsUseCase);
+  container.override(DependencyIdentifiers.USE_CASES.GET_STANDALONE_SITE, mockGetStandaloneSiteUseCase);
+  container.override(DependencyIdentifiers.USE_CASES.GET_PROFILE, mockGetProfileUseCase);
+  container.override(DependencyIdentifiers.USE_CASES.GET_ALL_PRESENTATIONS, mockGetAllPresentationsUseCase);
 
   return {
     mockGetProfileExecute,
@@ -119,7 +116,7 @@ const setupMocks = (
 describe("recordingsViewModel", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.spyOn(container, "resolve");
+    container.clear();
   });
 
   test("should return HTML content with profile data and all presentation videos", async () => {
@@ -147,10 +144,6 @@ describe("recordingsViewModel", () => {
     const mocks = setupMocks(mockProfileData, mockPresentations, mockHtmlContent);
 
     const result = await recordingsViewModel();
-
-    expect(container.resolve).toHaveBeenCalledWith(DEPENDENCY_ID_STANDALONE_SITE);
-    expect(container.resolve).toHaveBeenCalledWith(DEPENDENCY_ID_PROFILE);
-    expect(container.resolve).toHaveBeenCalledWith(DEPENDENCY_ID_ALL_PRESENTATIONS);
 
     expect(mocks.mockGetProfileExecute).toHaveBeenCalled();
     expect(mocks.mockGetAllPresentationsExecute).toHaveBeenCalled();

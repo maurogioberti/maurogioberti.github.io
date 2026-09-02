@@ -1,3 +1,4 @@
+import { DependencyIdentifiers } from '@/core/crosscutting/injection/DependencyIdentifiers';
 import { container } from '@/core/crosscutting/injection/DependencyInjectionContainer';
 import { faker } from '@faker-js/faker';
 import { beforeEach, describe, expect, jest, test } from '@jest/globals';
@@ -7,7 +8,7 @@ import { postViewModel } from './postViewModel';
 describe("postViewModel", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.spyOn(container, "resolve");
+    container.clear();
   });
 
   test("should return post data for a given slug", async () => {
@@ -23,13 +24,10 @@ describe("postViewModel", () => {
       .fn<(slug: string) => Promise<typeof mockPostData>>()
       .mockResolvedValue(mockPostData);
 
-    const mockGetPostBySlugUseCase = { execute: mockGetPostBySlugExecute };
-
-    (container.resolve as jest.Mock).mockImplementationOnce(() => mockGetPostBySlugUseCase);
+    container.override(DependencyIdentifiers.USE_CASES.GET_POST_BY_SLUG, { execute: mockGetPostBySlugExecute });
 
     const result = await postViewModel(mockSlug);
 
-    expect(container.resolve).toHaveBeenCalledWith('GetPostBySlugUseCase');
     expect(mockGetPostBySlugExecute).toHaveBeenCalledWith(mockSlug);
     expect(result.post).toBe(mockPostData);
   });
@@ -43,13 +41,10 @@ describe("postViewModel", () => {
       .fn<(slug: string) => Promise<never>>()
       .mockRejectedValue(mockError);
 
-    const mockGetPostBySlugUseCase = { execute: mockGetPostBySlugExecute };
-
-    (container.resolve as jest.Mock).mockImplementationOnce(() => mockGetPostBySlugUseCase);
+    container.override(DependencyIdentifiers.USE_CASES.GET_POST_BY_SLUG, { execute: mockGetPostBySlugExecute });
 
     await expect(postViewModel(mockSlug)).rejects.toThrow(errorMessage);
 
-    expect(container.resolve).toHaveBeenCalledWith('GetPostBySlugUseCase');
     expect(mockGetPostBySlugExecute).toHaveBeenCalledWith(mockSlug);
   });
 });

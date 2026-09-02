@@ -1,12 +1,9 @@
 import { Metadata } from 'next';
 
-import { GetAllPresentationsUseCase } from '@/core/application/get-all-presentations-use-case';
-import { GetProfileUseCase } from '@/core/application/get-profile-content-use-case';
 import { DependencyIdentifiers } from '@/core/crosscutting/injection/DependencyIdentifiers';
-import { container } from '@/core/crosscutting/injection/DependencyInjectionContainer';
+import { container } from '@/di';
 import recordingsMetadata from '@/core/crosscutting/seo/recordings';
 
-import { GetStandaloneSiteUseCase } from '../../../core/application/get-standalone-site-use-case';
 
 export const metadata: Metadata = {...recordingsMetadata};
 
@@ -68,9 +65,9 @@ const escapeHtml = (text: string): string => {
 };
 
 export const recordingsViewModel = async () => {
-  const getStandaloneSiteUseCase = container.resolve<GetStandaloneSiteUseCase>(DependencyIdentifiers.USE_CASES.GET_STANDALONE_SITE);
-  const getProfileUseCase = container.resolve<GetProfileUseCase>(DependencyIdentifiers.USE_CASES.GET_PROFILE);
-  const getAllPresentationsUseCase = container.resolve<GetAllPresentationsUseCase>(DependencyIdentifiers.USE_CASES.GET_ALL_PRESENTATIONS);
+  const getStandaloneSiteUseCase = container.resolve(DependencyIdentifiers.USE_CASES.GET_STANDALONE_SITE);
+  const getProfileUseCase = container.resolve(DependencyIdentifiers.USE_CASES.GET_PROFILE);
+  const getAllPresentationsUseCase = container.resolve(DependencyIdentifiers.USE_CASES.GET_ALL_PRESENTATIONS);
 
   const profile = await getProfileUseCase.execute();
   const allPresentations = await getAllPresentationsUseCase.execute();

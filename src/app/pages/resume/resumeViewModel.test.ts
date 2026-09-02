@@ -45,7 +45,7 @@ describe("resumeViewModel", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.spyOn(container, "resolve");
+    container.clear();
   });
 
   test("should return profile, recommendations and timeline", async () => {
@@ -53,20 +53,12 @@ describe("resumeViewModel", () => {
     const mockGetRecommendationsExecute = jest.fn<() => Promise<typeof mockRecommendations>>().mockResolvedValue(mockRecommendations);
     const mockGetTimelineExecute = jest.fn<() => Promise<typeof mockTimeline>>().mockResolvedValue(mockTimeline);
 
-    const mockGetProfileUseCase = { execute: mockGetProfileExecute };
-    const mockGetRecommendationsUseCase = { execute: mockGetRecommendationsExecute };
-    const mockGetTimelineUseCase = { execute: mockGetTimelineExecute };
-
-    (container.resolve as jest.Mock)
-      .mockImplementationOnce(() => mockGetProfileUseCase)
-      .mockImplementationOnce(() => mockGetRecommendationsUseCase)
-      .mockImplementationOnce(() => mockGetTimelineUseCase);
+    container.override(DependencyIdentifiers.USE_CASES.GET_PROFILE, { execute: mockGetProfileExecute });
+    container.override(DependencyIdentifiers.USE_CASES.GET_RECOMMENDATIONS, { execute: mockGetRecommendationsExecute });
+    container.override(DependencyIdentifiers.USE_CASES.GET_TIMELINE, { execute: mockGetTimelineExecute });
 
     const result = await resumeViewModel();
 
-    expect(container.resolve).toHaveBeenCalledWith(DependencyIdentifiers.USE_CASES.GET_PROFILE);
-    expect(container.resolve).toHaveBeenCalledWith(DependencyIdentifiers.USE_CASES.GET_RECOMMENDATIONS);
-    expect(container.resolve).toHaveBeenCalledWith(DependencyIdentifiers.USE_CASES.GET_TIMELINE);
     expect(mockGetProfileExecute).toHaveBeenCalled();
     expect(mockGetRecommendationsExecute).toHaveBeenCalled();
     expect(mockGetTimelineExecute).toHaveBeenCalled();
@@ -86,20 +78,12 @@ describe("resumeViewModel", () => {
     const mockGetRecommendationsExecute = jest.fn<() => Promise<typeof mockRecommendations>>().mockResolvedValue(mockRecommendations);
     const mockGetTimelineExecute = jest.fn<() => Promise<never>>().mockRejectedValue(mockError);
 
-    const mockGetProfileUseCase = { execute: mockGetProfileExecute };
-    const mockGetRecommendationsUseCase = { execute: mockGetRecommendationsExecute };
-    const mockGetTimelineUseCase = { execute: mockGetTimelineExecute };
-
-    (container.resolve as jest.Mock)
-      .mockImplementationOnce(() => mockGetProfileUseCase)
-      .mockImplementationOnce(() => mockGetRecommendationsUseCase)
-      .mockImplementationOnce(() => mockGetTimelineUseCase);
+    container.override(DependencyIdentifiers.USE_CASES.GET_PROFILE, { execute: mockGetProfileExecute });
+    container.override(DependencyIdentifiers.USE_CASES.GET_RECOMMENDATIONS, { execute: mockGetRecommendationsExecute });
+    container.override(DependencyIdentifiers.USE_CASES.GET_TIMELINE, { execute: mockGetTimelineExecute });
 
     await expect(resumeViewModel()).rejects.toThrow(errorMessage);
 
-    expect(container.resolve).toHaveBeenCalledWith(DependencyIdentifiers.USE_CASES.GET_PROFILE);
-    expect(container.resolve).toHaveBeenCalledWith(DependencyIdentifiers.USE_CASES.GET_RECOMMENDATIONS);
-    expect(container.resolve).toHaveBeenCalledWith(DependencyIdentifiers.USE_CASES.GET_TIMELINE);
     expect(mockGetProfileExecute).toHaveBeenCalled();
     expect(mockGetRecommendationsExecute).toHaveBeenCalled();
     expect(mockGetTimelineExecute).toHaveBeenCalled();

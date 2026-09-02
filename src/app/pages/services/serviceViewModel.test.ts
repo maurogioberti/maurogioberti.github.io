@@ -18,7 +18,7 @@ describe("serviceViewModel", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.spyOn(container, "resolve");
+    container.clear();
 
     mockServices = Array.from({ length: NUMBER_OF_SERVICES }, () => new Service(faker.lorem.word(), faker.lorem.sentences(), faker.datatype.boolean()));
     
@@ -50,14 +50,11 @@ describe("serviceViewModel", () => {
     const mockGetProfileExecute = jest.fn<() => Promise<Profile>>().mockResolvedValue(mockProfile);
     const mockGetProfileUseCase = { execute: mockGetProfileExecute };
 
-    (container.resolve as jest.Mock)
-      .mockImplementationOnce(() => mockGetServicesUseCase)
-      .mockImplementationOnce(() => mockGetProfileUseCase);
+    container.override(DependencyIdentifiers.USE_CASES.GET_SERVICES, mockGetServicesUseCase);
+    container.override(DependencyIdentifiers.USE_CASES.GET_PROFILE, mockGetProfileUseCase);
 
     const result = await serviceViewModel();
 
-    expect(container.resolve).toHaveBeenCalledWith(DependencyIdentifiers.USE_CASES.GET_SERVICES);
-    expect(container.resolve).toHaveBeenCalledWith(DependencyIdentifiers.USE_CASES.GET_PROFILE);
     expect(mockGetServicesExecute).toHaveBeenCalled();
     expect(mockGetProfileExecute).toHaveBeenCalled();
     expect(result).toEqual({ services: mockServices, profile: mockProfile });
@@ -78,13 +75,11 @@ describe("serviceViewModel", () => {
     const mockGetProfileExecute = jest.fn<() => Promise<Profile>>().mockResolvedValue(mockProfile);
     const mockGetProfileUseCase = { execute: mockGetProfileExecute };
 
-    (container.resolve as jest.Mock)
-      .mockImplementationOnce(() => mockGetServicesUseCase)
-      .mockImplementationOnce(() => mockGetProfileUseCase);
+    container.override(DependencyIdentifiers.USE_CASES.GET_SERVICES, mockGetServicesUseCase);
+    container.override(DependencyIdentifiers.USE_CASES.GET_PROFILE, mockGetProfileUseCase);
 
     await expect(serviceViewModel()).rejects.toThrow(ERROR_MESSAGE);
 
-    expect(container.resolve).toHaveBeenCalledWith(DependencyIdentifiers.USE_CASES.GET_SERVICES);
     expect(mockGetServicesExecute).toHaveBeenCalled();
   });
   
@@ -95,14 +90,11 @@ describe("serviceViewModel", () => {
     const mockGetProfileExecute = jest.fn<() => Promise<never>>().mockRejectedValue(new Error(ERROR_MESSAGE));
     const mockGetProfileUseCase = { execute: mockGetProfileExecute };
 
-    (container.resolve as jest.Mock)
-      .mockImplementationOnce(() => mockGetServicesUseCase)
-      .mockImplementationOnce(() => mockGetProfileUseCase);
+    container.override(DependencyIdentifiers.USE_CASES.GET_SERVICES, mockGetServicesUseCase);
+    container.override(DependencyIdentifiers.USE_CASES.GET_PROFILE, mockGetProfileUseCase);
 
     await expect(serviceViewModel()).rejects.toThrow(ERROR_MESSAGE);
 
-    expect(container.resolve).toHaveBeenCalledWith(DependencyIdentifiers.USE_CASES.GET_SERVICES);
-    expect(container.resolve).toHaveBeenCalledWith(DependencyIdentifiers.USE_CASES.GET_PROFILE);
     expect(mockGetServicesExecute).toHaveBeenCalled();
     expect(mockGetProfileExecute).toHaveBeenCalled();
   });
@@ -132,9 +124,8 @@ describe("serviceViewModel", () => {
     const mockGetProfileExecute = jest.fn<() => Promise<Profile>>().mockResolvedValue(profileWithPhone);
     const mockGetProfileUseCase = { execute: mockGetProfileExecute };
 
-    (container.resolve as jest.Mock)
-      .mockImplementationOnce(() => mockGetServicesUseCase)
-      .mockImplementationOnce(() => mockGetProfileUseCase);
+    container.override(DependencyIdentifiers.USE_CASES.GET_SERVICES, mockGetServicesUseCase);
+    container.override(DependencyIdentifiers.USE_CASES.GET_PROFILE, mockGetProfileUseCase);
 
     const result = await serviceViewModel();
 

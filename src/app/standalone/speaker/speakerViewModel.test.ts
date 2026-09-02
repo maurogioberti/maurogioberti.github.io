@@ -48,7 +48,7 @@ function createPresentation({
 describe('standalone speakerViewModel', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.spyOn(container, 'resolve');
+    container.clear();
   });
 
   test('maps talks newest first and selects the two latest recordings', async () => {
@@ -83,14 +83,13 @@ describe('standalone speakerViewModel', () => {
       execute: jest.fn<() => Promise<Presentation[]>>().mockResolvedValue(presentations),
     };
 
-    (container.resolve as jest.Mock)
-      .mockImplementationOnce(() => getProfileUseCase)
-      .mockImplementationOnce(() => getAllPresentationsUseCase);
+    container.override(DependencyIdentifiers.USE_CASES.GET_PROFILE, getProfileUseCase);
+    container.override(DependencyIdentifiers.USE_CASES.GET_ALL_PRESENTATIONS, getAllPresentationsUseCase);
 
     const result = await speakerViewModel();
 
-    expect(container.resolve).toHaveBeenNthCalledWith(1, DependencyIdentifiers.USE_CASES.GET_PROFILE);
-    expect(container.resolve).toHaveBeenNthCalledWith(2, DependencyIdentifiers.USE_CASES.GET_ALL_PRESENTATIONS);
+    expect(getProfileUseCase.execute).toHaveBeenCalledTimes(1);
+    expect(getAllPresentationsUseCase.execute).toHaveBeenCalledTimes(1);
     expect(result.profile).toBe(profile);
     expect(result.sessions.map((session) => session.id)).toEqual([
       'newest',

@@ -1,3 +1,4 @@
+import { DependencyIdentifiers } from '@/core/crosscutting/injection/DependencyIdentifiers';
 import { container } from '@/core/crosscutting/injection/DependencyInjectionContainer';
 import { faker } from '@faker-js/faker';
 import { beforeEach, describe, expect, jest, test } from '@jest/globals';
@@ -9,7 +10,7 @@ const LINKTREE_PAGE = "linktree";
 describe("linktreeViewModel", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.spyOn(container, "resolve");
+    container.clear();
   });
 
   test("should return HTML content with profile data", async () => {
@@ -37,14 +38,10 @@ describe("linktreeViewModel", () => {
     const mockGetProfileUseCase = { execute: mockGetProfileExecute };
     const mockGetStandaloneSiteUseCase = { execute: mockGetStandaloneSiteExecute };
 
-    (container.resolve as jest.Mock)
-      .mockImplementationOnce(() => mockGetStandaloneSiteUseCase)
-      .mockImplementationOnce(() => mockGetProfileUseCase);
+    container.override(DependencyIdentifiers.USE_CASES.GET_STANDALONE_SITE, mockGetStandaloneSiteUseCase);
+    container.override(DependencyIdentifiers.USE_CASES.GET_PROFILE, mockGetProfileUseCase);
 
     const result = await linktreeViewModel();
-
-    expect(container.resolve).toHaveBeenCalledWith('GetStandaloneSiteUseCase');
-    expect(container.resolve).toHaveBeenCalledWith('GetProfileUseCase');
 
     expect(mockGetProfileExecute).toHaveBeenCalled();
     expect(mockGetStandaloneSiteExecute).toHaveBeenCalledWith(LINKTREE_PAGE, {
@@ -72,14 +69,11 @@ describe("linktreeViewModel", () => {
     const mockGetProfileUseCase = { execute: mockGetProfileExecute };
     const mockGetStandaloneSiteUseCase = { execute: jest.fn() };
 
-    (container.resolve as jest.Mock)
-      .mockImplementationOnce(() => mockGetStandaloneSiteUseCase)
-      .mockImplementationOnce(() => mockGetProfileUseCase);
+    container.override(DependencyIdentifiers.USE_CASES.GET_STANDALONE_SITE, mockGetStandaloneSiteUseCase);
+    container.override(DependencyIdentifiers.USE_CASES.GET_PROFILE, mockGetProfileUseCase);
 
     await expect(linktreeViewModel()).rejects.toThrow(errorMessage);
 
-    expect(container.resolve).toHaveBeenCalledWith('GetStandaloneSiteUseCase');
-    expect(container.resolve).toHaveBeenCalledWith('GetProfileUseCase');
     expect(mockGetProfileExecute).toHaveBeenCalled();
   });
 
@@ -109,14 +103,10 @@ describe("linktreeViewModel", () => {
     const mockGetProfileUseCase = { execute: mockGetProfileExecute };
     const mockGetStandaloneSiteUseCase = { execute: mockGetStandaloneSiteExecute };
 
-    (container.resolve as jest.Mock)
-      .mockImplementationOnce(() => mockGetStandaloneSiteUseCase)
-      .mockImplementationOnce(() => mockGetProfileUseCase);
+    container.override(DependencyIdentifiers.USE_CASES.GET_STANDALONE_SITE, mockGetStandaloneSiteUseCase);
+    container.override(DependencyIdentifiers.USE_CASES.GET_PROFILE, mockGetProfileUseCase);
 
     await expect(linktreeViewModel()).rejects.toThrow(errorMessage);
-
-    expect(container.resolve).toHaveBeenCalledWith('GetStandaloneSiteUseCase');
-    expect(container.resolve).toHaveBeenCalledWith('GetProfileUseCase');
 
     expect(mockGetProfileExecute).toHaveBeenCalled();
     expect(mockGetStandaloneSiteExecute).toHaveBeenCalledWith(LINKTREE_PAGE, {

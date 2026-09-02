@@ -1,13 +1,11 @@
-import { GetAllPostsUseCase } from '@/core/application/get-all-posts-use-case';
-import { GetAllPresentationsUseCase } from '@/core/application/get-all-presentations-use-case';
 import { DependencyIdentifiers } from '@/core/crosscutting/injection/DependencyIdentifiers';
-import { container } from '@/core/crosscutting/injection/DependencyInjectionContainer';
+import { container } from '@/di';
 
 export async function sitemapViewModel() {
-  const getAllPostsUseCase = container.resolve<GetAllPostsUseCase>(
+  const getAllPostsUseCase = container.resolve(
     DependencyIdentifiers.USE_CASES.GET_ALL_POSTS
   );
-  const getAllPresentationsUseCase = container.resolve<GetAllPresentationsUseCase>(
+  const getAllPresentationsUseCase = container.resolve(
     DependencyIdentifiers.USE_CASES.GET_ALL_PRESENTATIONS
   );
   const [posts, talks] = await Promise.all([

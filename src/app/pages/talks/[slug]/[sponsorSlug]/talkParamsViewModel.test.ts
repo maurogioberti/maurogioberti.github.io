@@ -1,3 +1,4 @@
+import { DependencyIdentifiers } from '@/core/crosscutting/injection/DependencyIdentifiers';
 import { container } from '@/core/crosscutting/injection/DependencyInjectionContainer';
 import { PRESENTATION_TYPE } from '@/core/domain/model/Presentation';
 import { faker } from '@faker-js/faker';
@@ -11,7 +12,7 @@ describe("talkParamsViewModel", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.spyOn(container, "resolve");
+    container.clear();
   });
 
   test("should return a list of presentation slugs and sponsorSlugs", async () => {
@@ -29,21 +30,21 @@ describe("talkParamsViewModel", () => {
       imageUrl: faker.image.url(),
       tags: [faker.lorem.word()],
     }));
-    
+
     const mockGetAllPresentationsUseCaseExecute = jest
       .fn<() => Promise<typeof mockPresentations>>()
       .mockResolvedValue(mockPresentations);
 
-    const mockGetAllPresentationsUseCase = { execute: mockGetAllPresentationsUseCaseExecute };
-
-    (container.resolve as jest.Mock).mockImplementationOnce(() => mockGetAllPresentationsUseCase);
+    container.override(DependencyIdentifiers.USE_CASES.GET_ALL_PRESENTATIONS, {
+      execute: mockGetAllPresentationsUseCaseExecute,
+    });
 
     const result = await talkParamsViewModel();
 
-    expect(result).toStrictEqual(mockPresentations.map(presentation => ({ 
+    expect(result).toStrictEqual(mockPresentations.map(presentation => ({
       slug: presentation.slug,
-      sponsorSlug: presentation.sponsorSlug 
+      sponsorSlug: presentation.sponsorSlug
     })));
-    expect(mockGetAllPresentationsUseCase.execute).toHaveBeenCalledTimes(EXPECTED_CALL_COUNT);
+    expect(mockGetAllPresentationsUseCaseExecute).toHaveBeenCalledTimes(EXPECTED_CALL_COUNT);
   });
 });

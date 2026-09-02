@@ -8,10 +8,6 @@ import { PageLoadProgress } from '@/app/components/PageLoadProgress';
 import { extensionHydrationCleanupScript, themeInitScript } from '@/app/components/theme/theme';
 import layoutMetadata from '@/core/crosscutting/seo/layout';
 
-import { setupDependencies } from '../di';
-
-setupDependencies();
-
 const inter = Inter({
   display: 'swap',
   subsets: ['latin'],

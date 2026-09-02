@@ -1,7 +1,5 @@
-import { GetAllPresentationsUseCase } from '@/core/application/get-all-presentations-use-case';
-import { GetProfileUseCase } from '@/core/application/get-profile-content-use-case';
 import { DependencyIdentifiers } from '@/core/crosscutting/injection/DependencyIdentifiers';
-import { container } from '@/core/crosscutting/injection/DependencyInjectionContainer';
+import { container } from '@/di';
 import { toPlainText } from '@/core/crosscutting/seo/plainText';
 import { formatDate } from '@/core/crosscutting/utils/date';
 import { PRESENTATION_STATUS, PRESENTATION_TYPE, Presentation } from '@/core/domain/model/Presentation';
@@ -67,10 +65,10 @@ function mapSession(presentation: Presentation): SpeakerSession {
 }
 
 export async function speakerViewModel() {
-  const getProfileUseCase = container.resolve<GetProfileUseCase>(
+  const getProfileUseCase = container.resolve(
     DependencyIdentifiers.USE_CASES.GET_PROFILE
   );
-  const getAllPresentationsUseCase = container.resolve<GetAllPresentationsUseCase>(
+  const getAllPresentationsUseCase = container.resolve(
     DependencyIdentifiers.USE_CASES.GET_ALL_PRESENTATIONS
   );
 

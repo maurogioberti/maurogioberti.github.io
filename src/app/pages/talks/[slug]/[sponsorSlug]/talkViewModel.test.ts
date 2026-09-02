@@ -47,7 +47,7 @@ describe("talkViewModel", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.spyOn(container, "resolve");
+    container.clear();
   });
 
   test("should return a talk and profile object", async () => {
@@ -59,21 +59,10 @@ describe("talkViewModel", () => {
       .fn<() => Promise<typeof mockProfile>>()
       .mockResolvedValue(mockProfile);
 
-    const mockGetPresentationBySlugUseCase = { execute: mockGetPresentationBySlugExecute };
-    const mockGetProfileUseCase = { execute: mockGetProfileExecute };
-
-    (container.resolve as jest.Mock)
-      .mockImplementationOnce(() => mockGetPresentationBySlugUseCase)
-      .mockImplementationOnce(() => mockGetProfileUseCase);
-
-    (container.resolve as jest.Mock).mockImplementation((identifier) => {
-      if (identifier === DependencyIdentifiers.USE_CASES.GET_PRESENTATION_CONTENT) {
-        return mockGetPresentationBySlugUseCase;
-      }
-      if (identifier === DependencyIdentifiers.USE_CASES.GET_PROFILE) {
-        return mockGetProfileUseCase;
-      }
+    container.override(DependencyIdentifiers.USE_CASES.GET_PRESENTATION_CONTENT, {
+      execute: mockGetPresentationBySlugExecute,
     });
+    container.override(DependencyIdentifiers.USE_CASES.GET_PROFILE, { execute: mockGetProfileExecute });
 
     const result = await talkViewModel(mockSlug, mockSponsorSlug);
 

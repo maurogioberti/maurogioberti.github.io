@@ -1,3 +1,4 @@
+import { DependencyIdentifiers } from '@/core/crosscutting/injection/DependencyIdentifiers';
 import { container } from '@/core/crosscutting/injection/DependencyInjectionContainer';
 import { faker } from '@faker-js/faker';
 import { beforeEach, describe, expect, jest, test } from '@jest/globals';
@@ -10,7 +11,7 @@ describe("postParamsViewModel", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.spyOn(container, "resolve");
+    container.clear();
   });
 
   test("should return a list of post slugs", async () => {
@@ -30,13 +31,11 @@ describe("postParamsViewModel", () => {
       .fn<() => Promise<typeof mockPosts>>()
       .mockResolvedValue(mockPosts);
 
-    const mockGetAllPostsUseCase = { execute: mockGetAllPostsUseCaseExecute };
-
-    (container.resolve as jest.Mock).mockImplementationOnce(() => mockGetAllPostsUseCase);
+    container.override(DependencyIdentifiers.USE_CASES.GET_ALL_POSTS, { execute: mockGetAllPostsUseCaseExecute });
 
     const result = await postParamsViewModel();
 
     expect(result).toStrictEqual(mockPosts.map(post => ({ slug: post.slug })));
-    expect(mockGetAllPostsUseCase.execute).toHaveBeenCalledTimes(EXPECTED_CALL_COUNT);
+    expect(mockGetAllPostsUseCaseExecute).toHaveBeenCalledTimes(EXPECTED_CALL_COUNT);
   });
 });

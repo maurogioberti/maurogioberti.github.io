@@ -17,11 +17,12 @@ export type Segment =
   | { kind: 'link'; value: string; href: string };
 
 /**
- * http(s) only. `mailto:`/`tel:` are deliberately excluded: contact answers
- * quote a bare address, and turning those into links is a product decision
- * rather than a rendering one.
+ * https only — the same rule parseLink applies to card links, so the feature
+ * has a single definition of a trusted URL. `mailto:`/`tel:` are deliberately
+ * excluded: contact answers quote a bare address, and turning those into
+ * links is a product decision rather than a rendering one.
  */
-const URL_PATTERN = /https?:\/\/[^\s<>"']+/gi;
+const URL_PATTERN = /https:\/\/[^\s<>"']+/gi;
 
 /**
  * Trailing characters that end a sentence far more often than they end a URL.

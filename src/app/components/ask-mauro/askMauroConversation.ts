@@ -170,7 +170,9 @@ export const ERROR_COPY: Record<AskErrorKind, string> = {
   unavailable: 'Ask Mauro is temporarily unavailable. Try again in a moment.',
   timeout: 'That answer took too long to generate. Please try again.',
   server: 'Something unexpected went wrong. Please try again.',
-  network: "Can't reach Ask Mauro right now. Check that you're online and try again.",
+  // A rejected fetch is at least as likely to be the single small server as the
+  // visitor's connection, so the copy leads with the service rather than blaming them.
+  network: "Ask Mauro isn't responding right now — it runs on a single small server. Try again in a moment, or check your connection.",
 };
 
 /** Answers are generation-bound and can take tens of seconds; the label escalates while waiting. */

@@ -42,6 +42,12 @@ describe('linkify', () => {
     });
   });
 
+  test('leaves a plain http URL as text, matching the rule for card links', () => {
+    expect(linkify('Old mirror: http://insecure.example/page')).toEqual([
+      { kind: 'text', value: 'Old mirror: http://insecure.example/page' },
+    ]);
+  });
+
   test('ignores non-http schemes such as bare email addresses', () => {
     expect(linkify('Write to hello@example.com')).toEqual([
       { kind: 'text', value: 'Write to hello@example.com' },

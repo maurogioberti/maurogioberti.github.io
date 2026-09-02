@@ -2,7 +2,9 @@
 
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { ASK_MAURO_OPEN_EVENT, type AskMauroOpenDetail, type PrefilledQuestion } from './askMauroEvents';
 
 // The panel (dialog, conversation state, API client) loads on first open so
 // the launcher is the only Ask Mauro code in the initial bundle.
@@ -17,7 +19,9 @@ const LAUNCHER_LABEL = 'Ask Mauro — AI assistant';
 export function AskMauroLauncher() {
   const [open, setOpen] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
+  const [prefill, setPrefill] = useState<PrefilledQuestion | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const prefillCountRef = useRef(0);
 
   const handleToggle = useCallback(() => {
     setOpen((current) => !current);
@@ -27,6 +31,28 @@ export function AskMauroLauncher() {
   const handleClose = useCallback(() => {
     setOpen(false);
     buttonRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  // Page content opens the panel through a window event (see askMauroEvents),
+  // optionally seeding the composer with a question for the visitor to send.
+  useEffect(() => {
+    function handleOpenRequest(event: Event) {
+      const question = (event as CustomEvent<AskMauroOpenDetail>).detail?.question?.trim();
+
+      if (question) {
+        prefillCountRef.current += 1;
+        setPrefill({ id: prefillCountRef.current, question });
+      }
+
+      setOpen(true);
+      setHasOpened(true);
+    }
+
+    window.addEventListener(ASK_MAURO_OPEN_EVENT, handleOpenRequest);
+
+    return () => {
+      window.removeEventListener(ASK_MAURO_OPEN_EVENT, handleOpenRequest);
+    };
   }, []);
 
   return (
@@ -50,7 +76,7 @@ export function AskMauroLauncher() {
         </span>
         <span className="hidden text-sm font-semibold text-vs-heading sm:inline">Ask Mauro</span>
       </button>
-      {hasOpened && <AskMauroPanel open={open} onClose={handleClose} />}
+      {hasOpened && <AskMauroPanel open={open} onClose={handleClose} prefill={prefill} />}
     </>
   );
 }

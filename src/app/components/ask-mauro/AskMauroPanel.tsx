@@ -32,6 +32,7 @@ import {
   type ConversationMessage,
   type UserMessage,
 } from './askMauroConversation';
+import type { PrefilledQuestion } from './askMauroEvents';
 import { linkify } from './linkify';
 import { THINKING_ARIA_LABEL } from './thinkingMessages';
 import { useThinkingMessage } from './useThinkingMessage';
@@ -77,9 +78,11 @@ interface RevealProgress {
 interface AskMauroPanelProps {
   open: boolean;
   onClose: () => void;
+  /** Set when page content opened the panel with a question; seeds the composer. */
+  prefill?: PrefilledQuestion | null;
 }
 
-export function AskMauroPanel({ open, onClose }: AskMauroPanelProps) {
+export function AskMauroPanel({ open, onClose, prefill = null }: AskMauroPanelProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const messageListRef = useRef<HTMLDivElement>(null);
@@ -116,13 +119,13 @@ export function AskMauroPanel({ open, onClose }: AskMauroPanelProps) {
     }
   }, [open]);
 
-  // Focus lands on the composer when the panel opens and returns to it after
-  // every answer or failure, mirroring a chat input's expected behavior.
+  // Focus lands on the composer when the panel opens, when a page seeds it with
+  // a question, and after every answer or failure, mirroring a chat input.
   useEffect(() => {
     if (open && state.status === CONVERSATION_STATUS_IDLE) {
       composerRef.current?.focus({ preventScroll: true });
     }
-  }, [open, state.status]);
+  }, [open, prefill, state.status]);
 
   // Local typewriter reveal for the newest answer. The response is already
   // complete; reduced-motion users see the full text immediately.
@@ -298,7 +301,7 @@ export function AskMauroPanel({ open, onClose }: AskMauroPanelProps) {
           <p id={PANEL_TITLE_ID} className="truncate text-sm font-semibold text-vs-heading">
             Ask Mauro
           </p>
-          <p className="truncate text-xs text-vs-foreground-muted">AI assistant trained on this portfolio</p>
+          <p className="truncate text-xs text-vs-foreground-muted">Grounded in Mauro&apos;s public portfolio</p>
         </div>
         <button
           type="button"
@@ -328,7 +331,15 @@ export function AskMauroPanel({ open, onClose }: AskMauroPanelProps) {
         </p>
       </div>
 
-      <Composer disabled={busy} onSend={send} onStop={stop} textareaRef={composerRef} />
+      {/* Re-keyed per seeded question so a new seed replaces the draft rather than merging with it. */}
+      <Composer
+        key={prefill?.id ?? 0}
+        initialValue={prefill?.question ?? ''}
+        disabled={busy}
+        onSend={send}
+        onStop={stop}
+        textareaRef={composerRef}
+      />
 
       <footer className="flex items-center justify-between gap-3 border-t border-vs-border px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
         <p className="text-[11px] text-vs-foreground-muted">Answers can take a minute</p>
@@ -422,10 +433,12 @@ function AssistantRow({ message, reveal }: { message: AssistantMessage; reveal: 
         {reveal === null && message.cards.length > 0 && (
           <div className="space-y-2 pt-1">
             <p className="text-[10px] font-semibold tracking-[0.16em] text-vs-foreground-muted uppercase">
-              From the portfolio
+              Sources
             </p>
-            {message.cards.map((card) => (
-              <AnswerCardView key={card.title} card={card} />
+            {/* Titles are retrieval output with no uniqueness guarantee; the list is
+                capped at MAX_ANSWER_CARDS and never reordered, so the index is stable. */}
+            {message.cards.map((card, index) => (
+              <AnswerCardView key={index} card={card} />
             ))}
           </div>
         )}
@@ -479,9 +492,9 @@ function AnswerCardView({ card }: { card: AskCard }) {
         {isExternal ? 'Public web' : card.kind}
       </span>
       <p className="mt-2 line-clamp-2 text-sm font-semibold text-vs-heading">{card.title}</p>
-      {card.subtitle !== undefined && (
-        <p className="mt-1 line-clamp-1 text-xs text-vs-foreground-muted">{card.subtitle}</p>
-      )}
+      {/* The subtitle carries the venue, date or employer — the detail that lets a
+          reader check the prose against the source — so it is neither muted nor clamped. */}
+      {card.subtitle !== undefined && <p className="mt-1 text-xs text-vs-foreground/85">{card.subtitle}</p>}
       <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5">
         {card.links.map((link) => (
           <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className={EXTERNAL_LINK_CLASSES}>
@@ -545,17 +558,29 @@ function ErrorRow({ message, onRetry }: { message: string; onRetry: () => void }
 
 function Composer({
   disabled,
+  initialValue = '',
   onSend,
   onStop,
   textareaRef,
 }: {
   disabled: boolean;
+  /** Seeds the draft; the panel re-keys this component to apply a new seed. */
+  initialValue?: string;
   onSend: (question: string) => void;
   /** Cancels the running generation for real; shown in place of Send. */
   onStop: () => void;
   textareaRef: RefObject<HTMLTextAreaElement | null>;
 }) {
-  const [value, setValue] = useState('');
+  const [value, setValue] = useState(initialValue);
+
+  // A seeded question should read as ready to send: caret at the end, not the start.
+  useEffect(() => {
+    const textarea = textareaRef.current;
+
+    if (textarea && initialValue !== '') {
+      textarea.setSelectionRange(initialValue.length, initialValue.length);
+    }
+  }, [initialValue, textareaRef]);
 
   useEffect(() => {
     const textarea = textareaRef.current;

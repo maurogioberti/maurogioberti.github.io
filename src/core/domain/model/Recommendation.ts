@@ -1,6 +1,20 @@
+import { toDate, type FieldSpec } from '@/core/crosscutting/mapping/Automapper';
 import { formatDate } from '@/core/crosscutting/utils/date';
 
 export class Recommendation {
+  /** Constructor parameters by name, in order — what Automapper reads from the JSON. */
+  static readonly FIELDS = [
+    'name',
+    'position',
+    'relation',
+    { key: 'date', transform: toDate },
+    'profilePictureUrl',
+    'linkedInProfileUrl',
+    'linkedInRecommendationUrl',
+    'translation',
+    'text',
+  ] as const satisfies readonly FieldSpec<Recommendation>[];
+
   constructor(
     public name: string,
     public position: string,

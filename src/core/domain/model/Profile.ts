@@ -1,3 +1,5 @@
+import { toDate, type FieldSpec } from '@/core/crosscutting/mapping/Automapper';
+
 const SOCIAL_KEYS = {
   GITHUB: "github",
   YOUTUBE: "youtube",
@@ -13,6 +15,24 @@ const SOCIAL_KEYS = {
 const INITIAL_EXPERIENCE_DATE = new Date("2011-01-01");
 
 export class Profile {
+  /** Constructor parameters by name, in order — what Automapper reads from profile.json. */
+  static readonly FIELDS = [
+    'name',
+    'lastName',
+    { key: 'birthDate', transform: toDate },
+    'position',
+    { key: 'additionalPositions', optional: true },
+    'shortDescription',
+    'longDescription',
+    'conciseDescription',
+    'socials',
+    { key: 'avatarUrl', optional: true },
+    { key: 'email', optional: true },
+    { key: 'phone', optional: true },
+    { key: 'location', optional: true },
+    { key: 'skills', optional: true },
+  ] as const satisfies readonly FieldSpec<Profile>[];
+
   constructor(
     public readonly name: string,
     public readonly lastName: string,

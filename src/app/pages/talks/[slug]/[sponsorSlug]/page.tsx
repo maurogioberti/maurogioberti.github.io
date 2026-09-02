@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { AskMauroPrompt } from '@/app/components/ask-mauro/AskMauroPrompt';
 import { Breadcrumbs } from '@/app/components/editorial/Breadcrumbs';
 import { JsonLd } from '@/app/components/JsonLd';
 import { TalkMetadata } from '@/core/crosscutting/seo/talk';
@@ -140,31 +141,44 @@ export default async function TalkPage({ params }: TalksPageProps) {
             </div>
             <Link href={ROUTES.talktree(talk.slug, talk.sponsorSlug)} className="editorial-link">Open focused resource view</Link>
           </div>
-          {resources.length > 0 ? (
-            <div className="talk-resource-grid">
-              {resources.map((resource, index) => {
-                const content = (
-                  <>
-                    <span className="talk-resource-topline">
-                      <span className="evidence-index">{String(index + 1).padStart(2, '0')}</span>
-                      <span className="talk-resource-icon" aria-hidden="true">{resource.icon}</span>
-                    </span>
-                    <span className="technical-label">{resource.marker}</span>
-                    <h3>{resource.label}</h3>
-                    <p>{resource.description}</p>
-                    <span className="talk-resource-action">Open resource {resource.internal ? '→' : '↗'}</span>
-                  </>
-                );
-                return resource.internal ? (
-                  <Link href={resource.href} className="talk-resource editorial-surface" key={resource.label}>{content}</Link>
-                ) : (
-                  <a href={resource.href} target="_blank" rel="noopener noreferrer" className="talk-resource editorial-surface" key={resource.label}>{content}</a>
-                );
-              })}
-            </div>
-          ) : (
+          {resources.length === 0 ? (
             <p className="talk-resource-empty editorial-surface">Resources for this session will be added when they are published.</p>
-          )}
+          ) : null}
+          <div className="talk-resource-grid">
+            {resources.map((resource, index) => {
+              const content = (
+                <>
+                  <span className="talk-resource-topline">
+                    <span className="evidence-index">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="talk-resource-icon" aria-hidden="true">{resource.icon}</span>
+                  </span>
+                  <span className="technical-label">{resource.marker}</span>
+                  <h3>{resource.label}</h3>
+                  <p>{resource.description}</p>
+                  <span className="talk-resource-action">Open resource {resource.internal ? '→' : '↗'}</span>
+                </>
+              );
+              return resource.internal ? (
+                <Link href={resource.href} className="talk-resource editorial-surface" key={resource.label}>{content}</Link>
+              ) : (
+                <a href={resource.href} target="_blank" rel="noopener noreferrer" className="talk-resource editorial-surface" key={resource.label}>{content}</a>
+              );
+            })}
+            {/* The assistant is the last "resource": it answers from the same slides, repo and write-up. */}
+            <AskMauroPrompt
+              className="talk-resource editorial-surface"
+              question={`What did Mauro cover in his talk "${talk.title}"?`}
+            >
+              <span className="talk-resource-topline">
+                <span className="evidence-index">{String(resources.length + 1).padStart(2, '0')}</span>
+                <span className="talk-resource-icon" aria-hidden="true">🤖</span>
+              </span>
+              <span className="technical-label">ASK</span>
+              <span className="talk-resource-heading">Ask about this talk</span>
+              <p>Questions the Q&amp;A didn&apos;t cover — answered from the slides, repo and write-up.</p>
+              <span className="talk-resource-action">Open Ask Mauro →</span>
+            </AskMauroPrompt>
+          </div>
         </div>
       </section>
 

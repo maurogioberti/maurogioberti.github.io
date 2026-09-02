@@ -3201,3 +3201,94 @@ a:focus-visible {
     grid-template-columns: minmax(0, 1fr) minmax(23rem, 27rem);
   }
 }
+
+/* Ask Mauro entry points inside page content ------------------------------ */
+
+.ask-mauro-callout {
+  display: grid;
+  gap: 1.5rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.ask-mauro-callout h2 {
+  margin: 0.5rem 0 0;
+}
+
+.ask-mauro-callout > div > p:not(.section-eyebrow):not(.technical-label) {
+  margin-top: 0.75rem;
+  max-width: 52ch;
+  color: var(--vs-foreground-muted);
+}
+
+.ask-mauro-callout-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.ask-mauro-callout-chips .tag {
+  cursor: pointer;
+}
+
+.ask-mauro-callout-contact {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  justify-items: start;
+}
+
+.ask-mauro-callout-contact a {
+  color: var(--vs-primary-light);
+  font-weight: 700;
+}
+
+.ask-mauro-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--site-rule);
+  border-bottom: 1px solid var(--site-rule);
+}
+
+.ask-mauro-inline p {
+  max-width: 60ch;
+  color: var(--vs-foreground-muted);
+}
+
+.ask-mauro-inline strong {
+  color: var(--vs-heading);
+}
+
+.resume-next-step {
+  padding-bottom: clamp(2.75rem, 6vw, 5rem);
+}
+
+/* The assistant card sits in the talk resource grid as a button, so it takes
+   the anchor cards' typography explicitly. */
+button.talk-resource {
+  width: 100%;
+  cursor: pointer;
+  text-align: left;
+}
+
+.talk-resource-heading {
+  display: block;
+  margin: 0.6rem 0;
+  color: var(--vs-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+@media (min-width: 48rem) {
+  .ask-mauro-callout {
+    grid-template-columns: minmax(0, 1.5fr) minmax(14rem, 1fr);
+    align-items: start;
+    gap: 2.5rem;
+  }
+}

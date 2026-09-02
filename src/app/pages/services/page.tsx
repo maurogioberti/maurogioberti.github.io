@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 
+import { AskMauroPrompt } from '@/app/components/ask-mauro/AskMauroPrompt';
 import { SectionHeading } from '@/app/components/editorial/SectionHeading';
 import servicesMetadata from '@/core/crosscutting/seo/services';
 import { ROUTES } from '@/core/crosscutting/seo/site';
@@ -64,7 +65,12 @@ export default async function ServicesPage() {
                   <div className="service-content" dangerouslySetInnerHTML={{ __html: service.content }} />
                   <div className="service-record-footer">
                     {context ? <Link href={context.proofHref}>{context.proofLabel} →</Link> : null}
-                    {service.available ? <a href={`mailto:${profile.email}?subject=${encodeURIComponent(service.title)}`}>Discuss this engagement →</a> : <span>Check back for availability</span>}
+                    {/* A booked service still gets a path forward; "check back" was a dead end. */}
+                    {service.available ? (
+                      <a href={`mailto:${profile.email}?subject=${encodeURIComponent(service.title)}`}>Discuss this engagement →</a>
+                    ) : (
+                      <a href={`mailto:${profile.email}?subject=${encodeURIComponent(`Availability: ${service.title}`)}`}>Ask about future availability →</a>
+                    )}
                   </div>
                 </article>
               );
@@ -91,6 +97,15 @@ export default async function ServicesPage() {
             description="Include your organization, the problem you are trying to solve, and the kind of collaboration you have in mind."
             id="contact-title"
           />
+          <div className="ask-mauro-inline">
+            <p>
+              <strong>Not sure yet whether this is a fit?</strong> Ask my AI first — it knows what I&apos;ve delivered,
+              where, and what I don&apos;t do. No email required.
+            </p>
+            <AskMauroPrompt className="btn-secondary" question="What kind of consulting engagements does Mauro take?">
+              Ask my AI
+            </AskMauroPrompt>
+          </div>
           <div className="services-contact-grid">
             <article className="editorial-surface">
               <p className="technical-label">Email · preferred starting point</p>
@@ -99,7 +114,7 @@ export default async function ServicesPage() {
               <a href={`mailto:${profile.email}`} className="editorial-link">{profile.email}</a>
             </article>
             <article className="editorial-surface">
-              <p className="technical-label">U.S. business phone</p>
+              <p className="technical-label">Phone · U.S. number</p>
               <h3>Schedule a project conversation.</h3>
               <p>Calls or SMS are welcome, typically scheduled between 1:00 PM–6:00 PM ET / 12:00 PM–5:00 PM CT.</p>
               {profile.phone ? <a href={`tel:${profile.phoneInternational}`} className="editorial-link">{profile.phone}</a> : null}

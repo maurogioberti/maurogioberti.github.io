@@ -32,6 +32,9 @@ export async function Footer() {
           <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
           <a href={profile.githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
           <a href={profile.sessionizeUrl} target="_blank" rel="noopener noreferrer">Sessionize</a>
+          {profile.email ? <a href={`mailto:${profile.email}`}>{profile.email}</a> : null}
+          {/* A plain link, not the in-page panel: this row exists for crawlers and no-JS visitors. */}
+          <a href={profile.aiUrl} target="_blank" rel="noopener noreferrer">Ask my AI</a>
           <Link href={ROUTES.standalone}>Shareable views</Link>
         </nav>
       </div>

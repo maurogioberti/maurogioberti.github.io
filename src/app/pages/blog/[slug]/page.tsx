@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { AskMauroPrompt } from '@/app/components/ask-mauro/AskMauroPrompt';
 import { Breadcrumbs } from '@/app/components/editorial/Breadcrumbs';
 import { JsonLd } from '@/app/components/JsonLd';
 import { highlightBlogCodeBlocks } from '@/core/crosscutting/content/shiki';
@@ -19,6 +20,15 @@ import { postViewModel } from './postViewModel';
 type BlogDetailPageProps = {
   params: Promise<{ slug: string }>;
 };
+
+// That post already points readers at the assistant from its own body, so the
+// page's single contextual call to action is spent.
+const ASK_MAURO_POST_SLUG = 'ask-mauro-why-i-went-smaller-not-bigger';
+
+/** Post titles open with an emoji, which is noise inside a question. */
+function plainTitle(title: string): string {
+  return title.replace(/^[^\p{L}\p{N}]+/u, '').trim();
+}
 
 export async function generateMetadata({ params }: BlogDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -78,6 +88,28 @@ export default async function PostPage({ params }: BlogDetailPageProps) {
             <div dangerouslySetInnerHTML={{ __html: highlightedContent }} />
           </section>
         </div>
+
+        {post.slug !== ASK_MAURO_POST_SLUG ? (
+          <section className="page-section" aria-labelledby="post-ask-title">
+            <div className="site-shell">
+              <div className="ask-mauro-callout editorial-surface">
+                <div>
+                  <p className="section-eyebrow">Keep going</p>
+                  <h2 id="post-ask-title">Questions this post raised?</h2>
+                  <p>Ask my AI — it has read everything published here and answers with the evidence.</p>
+                </div>
+                <div className="ask-mauro-callout-contact">
+                  <AskMauroPrompt
+                    className="btn-primary"
+                    question={`What are the key points of Mauro's post "${plainTitle(post.title)}"?`}
+                  >
+                    Ask about this post
+                  </AskMauroPrompt>
+                </div>
+              </div>
+            </div>
+          </section>
+        ) : null}
 
         {relatedTalks.length > 0 ? (
           <section className="page-section blog-related-evidence" aria-labelledby="related-talks-title">

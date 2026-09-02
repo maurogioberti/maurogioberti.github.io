@@ -2,12 +2,21 @@ import { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { AskMauroPrompt } from '@/app/components/ask-mauro/AskMauroPrompt';
 import resumeMetadata from '@/core/crosscutting/seo/resume';
 import { ROUTES } from '@/core/crosscutting/seo/site';
 
 import { resumeViewModel } from './resumeViewModel';
 
 export const metadata: Metadata = resumeMetadata;
+
+// Each chip seeds the assistant with a question the timeline above can answer,
+// for the reader who has scrolled the whole record and still has a question.
+const RESUME_QUESTIONS = [
+  { label: 'Fintech experience', question: 'Where has Mauro worked in fintech, and on what?' },
+  { label: '.NET systems', question: 'What systems has Mauro built or led in .NET?' },
+  { label: 'Consulting & interviews', question: 'Does Mauro take consulting or technical interview work?' },
+] as const;
 
 export default async function ResumePage() {
   const { profile, timeline, recommendations } = await resumeViewModel();
@@ -139,6 +148,32 @@ export default async function ResumePage() {
             ))}
           </div>
         </aside>
+      </section>
+
+      <section className="site-shell resume-next-step" aria-labelledby="resume-contact-title">
+        <div className="ask-mauro-callout editorial-surface">
+          <div>
+            <p className="section-eyebrow">Next step</p>
+            <h2 id="resume-contact-title">Still not sure I&apos;m the fit?</h2>
+            <p>
+              Ask my AI. It answers only from what I&apos;ve published — the roles, the systems I built, the talks I
+              gave — and it says &ldquo;I don&apos;t have that&rdquo; rather than guessing.
+            </p>
+            <div className="ask-mauro-callout-chips">
+              {RESUME_QUESTIONS.map((item) => (
+                <AskMauroPrompt className="tag" question={item.question} key={item.label}>
+                  {item.label}
+                </AskMauroPrompt>
+              ))}
+            </div>
+          </div>
+          <div className="ask-mauro-callout-contact">
+            <p className="technical-label">Direct contact</p>
+            {profile.email ? <a href={`mailto:${profile.email}`}>{profile.email}</a> : null}
+            <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+            <Link href={ROUTES.services}>Ways to work together →</Link>
+          </div>
+        </div>
       </section>
     </div>
   );

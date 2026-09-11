@@ -7,6 +7,8 @@
  * backend without environment variables.
  */
 
+import { askContextHeader } from './askMauroContext';
+
 const DEVELOPMENT_API_ORIGIN = 'http://127.0.0.1:8000';
 const PRODUCTION_API_ORIGIN = 'https://ai.maurogioberti.com';
 const DEFAULT_API_ORIGIN =
@@ -221,7 +223,10 @@ export async function askMauro(
   try {
     response = await fetchFn(ASK_MAURO_API_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      // X-Ask-Context carries the visit's session, conversation, landing page,
+      // UTM parameters and a visitor id. A cross-site widget never receives
+      // the backend's visitor cookie, so it has to send them itself.
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...askContextHeader() },
       body: JSON.stringify({ question: question.trim() }),
       // Aborting this request is the first link of the cancellation chain: the
       // backend sees the disconnect and drops its llama-server connection,

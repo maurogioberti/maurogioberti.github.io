@@ -150,9 +150,26 @@ describe('askMauro', () => {
 
     expect(fetchFn).toHaveBeenCalledWith(ASK_MAURO_API_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: expect.objectContaining({
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'X-Ask-Context': expect.any(String),
+      }),
       body: JSON.stringify({ question }),
     });
+  });
+
+  test('should send the visit context the backend analytics feed needs', async () => {
+    const fetchFn = jest.fn<typeof fetch>().mockResolvedValue(jsonResponse(HTTP_OK, buildAnswerPayload()));
+
+    await askMauro(faker.lorem.sentence(), fetchFn);
+
+    const init = fetchFn.mock.calls[0][1] as RequestInit;
+    const context = JSON.parse((init.headers as Record<string, string>)['X-Ask-Context']) as Record<string, unknown>;
+    expect(context.session_id).toEqual(expect.any(String));
+    expect(context.conversation_id).toEqual(expect.any(String));
+    expect(context.visitor_id).toMatch(/^[0-9a-f]{32}$/);
+    expect(context.conversation_turn).toEqual(expect.any(Number));
   });
 
   test('should return the parsed answer on success', async () => {

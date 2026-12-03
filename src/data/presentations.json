@@ -118,5 +118,29 @@
     "resourcesUrl": "https://github.com/maurogioberti/llm-candidate-profiler",
     "feedbackUrl": "https://forms.gle/5cDoaXnj8BkpMaM2A",
     "tags": ["RAG", "LLM", "AI", "Benchmarking", "Python", ".NET", "Semantic Kernel", "LangChain", "Data Engineering"]
+  },
+  {
+    "id": "6",
+    "title": "Benchmarking LLM RAGs: Python vs .NET",
+    "slug": "benchmarking-llm-rags-python-vs-dotnet",
+    "sponsor": "Azure Málaga",
+    "sponsorSlug": "azuremalaga",
+    "type": "onsite",
+    "description": "Closing 2026 with the Azure Málaga community: a side-by-side comparison of two equivalent RAG (Retrieval-Augmented Generation) implementations, one in Python with LangChain and one in .NET with Semantic Kernel, built for a real-world hiring use case: analyzing and ranking candidates from CVs with LLMs.<br><br>We explore performance, architectural trade-offs, and insights from real benchmarks: data preprocessing, vector indexing, retrieval strategies, embeddings, and automated evaluation with an LLM-as-a-Judge approach. A practical, demo-driven session focused on the technical decisions that matter more than the orchestration framework itself.",
+    "place": "Málaga, Spain",
+    "language": "English",
+    "date": "2026-12-15T17:00:00Z",
+    "imageUrl": "/assets/presentation/thumbnail/benchmarking-llm-rags-python-vs-dotnet-azuremalaga.png",
+    "eventName": "Azure Málaga Meetup - December 2026",
+    "location": "Málaga, Spain",
+    "postUrl": "https://maurogioberti.com/pages/blog/benchmarking-llm-rags-python-vs-net",
+    "repositoryUrl": "https://github.com/maurogioberti/llm-candidate-rag-benchmark-multilang",
+    "slidesUrl": "",
+    "demoVideoUrl": "",
+    "videoUrl": "",
+    "registrationUrl": "https://www.meetup.com/es-es/azuremalaga/events/317648752/",
+    "resourcesUrl": "https://github.com/maurogioberti/llm-candidate-profiler",
+    "feedbackUrl": "",
+    "tags": ["ai", "llm", "rag", "retrieval-augmented-generation", "benchmarking", "python", "dotnet", "semantic-kernel", "langchain", "azure"]
   }
 ]
